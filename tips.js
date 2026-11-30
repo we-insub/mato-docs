@@ -1147,6 +1147,7 @@
       box.hidden = nextHidden;
       btn.textContent = nextHidden ? "회원 · 일별 사용 현황" : "사용 현황 닫기";
       if (!nextHidden) {
+        box.scrollIntoView({ behavior: "smooth", block: "nearest" });
         await loadAdminStats(false);
       }
       syncStatsPolling();

@@ -20,7 +20,7 @@
   <meta name="twitter:image" content="https://matomcp.com/icons/mato-128.png">
   <link rel="icon" type="image/png" sizes="48x48" href="https://matomcp.com/icons/mato-48.png">
   <link rel="apple-touch-icon" sizes="128x128" href="https://matomcp.com/icons/mato-128.png">
-  <link rel="stylesheet" href="doc.css">
+  <link rel="stylesheet" href="doc.css?v=20261201-2">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -104,18 +104,6 @@
 
       <p id="rosterResult" class="muted" role="status" style="margin:6px 0 0; font-weight:650;"></p>
 
-      <div id="memberListBox" class="member-list-box" hidden>
-        <div class="member-list-head">
-          <strong id="memberListHeading">멤버십 리스트 (0명)</strong>
-          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-            <span id="memberLinkedBadge" class="pill ok">연동 0명</span>
-            <span id="memberListUpdated" class="pill">확인 중</span>
-          </div>
-        </div>
-        <input type="search" id="memberSearchInput" class="board-search" style="width:100%; margin:10px 0;" placeholder="핸들 또는 등급 검색" aria-label="멤버십 회원 검색">
-        <ul id="memberList" class="member-list"></ul>
-      </div>
-
       <div id="adminStatsBox" class="admin-stats-box" hidden>
         <div class="stats-head">
           <div>
@@ -159,6 +147,18 @@
           <input type="search" id="statsAccountSearch" class="board-search" placeholder="핸들 · 등급 · 식별코드(#) 검색" aria-label="회원 사용 현황 검색">
         </div>
         <ul id="statsAccounts" class="stats-account-list"></ul>
+      </div>
+
+      <div id="memberListBox" class="member-list-box" hidden>
+        <div class="member-list-head">
+          <strong id="memberListHeading">멤버십 리스트 (0명)</strong>
+          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+            <span id="memberLinkedBadge" class="pill ok">연동 0명</span>
+            <span id="memberListUpdated" class="pill">확인 중</span>
+          </div>
+        </div>
+        <input type="search" id="memberSearchInput" class="board-search" style="width:100%; margin:10px 0;" placeholder="핸들 또는 등급 검색" aria-label="멤버십 회원 검색">
+        <ul id="memberList" class="member-list"></ul>
       </div>
     </section>
 
@@ -254,7 +254,7 @@
     </div>
   </footer>
 
-  <script src="site-auth.js"></script>
-  <script src="tips.js"></script>
+  <script src="site-auth.js?v=20261201-2"></script>
+  <script src="tips.js?v=20261201-2"></script>
 </body>
 </html>
