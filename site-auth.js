@@ -4,8 +4,8 @@
 
 (function () {
   const API_URL = "https://hodzcomjiwylwetjyiey.supabase.co/functions/v1/mato-web-tips";
-  // Google OAuth 승인 완료 후 웹 애플리케이션용 Client ID를 입력하면 운영 로그인 활성화
-  const GOOGLE_WEB_CLIENT_ID = "";
+  // Mato Web (matomcp.com) 공식 Google OAuth 클라이언트 ID
+  const GOOGLE_WEB_CLIENT_ID = "669793280787-ft4890018ai8clb5brsblgofp6u7ff0r.apps.googleusercontent.com";
   const ADMIN_EMAILS = new Set(["wemato0811@gmail.com", "dnlstjq@gmail.com"]);
   const STORAGE_KEY = "mato_web_session_v1";
   const IS_LOCAL = location.hostname === "127.0.0.1" || location.hostname === "localhost";
@@ -128,6 +128,32 @@
     return modal;
   }
 
+  function ensureGsiScript(cb) {
+    if (window.google?.accounts?.id) {
+      cb();
+      return;
+    }
+    let s = document.querySelector('script[src="https://accounts.google.com/gsi/client"]');
+    if (!s) {
+      s = document.createElement("script");
+      s.src = "https://accounts.google.com/gsi/client";
+      s.async = true;
+      s.defer = true;
+      document.head.appendChild(s);
+    }
+    s.addEventListener("load", cb, { once: true });
+    let tries = 0;
+    const timer = setInterval(() => {
+      tries += 1;
+      if (window.google?.accounts?.id) {
+        clearInterval(timer);
+        cb();
+      } else if (tries > 30) {
+        clearInterval(timer);
+      }
+    }, 150);
+  }
+
   function initGoogleButton() {
     const wrap = document.getElementById("matoGoogleBtnWrap");
     const notice = document.getElementById("matoOauthNotice");
@@ -140,7 +166,8 @@
     }
 
     notice.style.display = "none";
-    if (window.google?.accounts?.id) {
+    wrap.innerHTML = `<p class="muted" style="margin:0;">Google 로그인 버튼을 불러오는 중이에요...</p>`;
+    ensureGsiScript(() => {
       window.google.accounts.id.initialize({
         client_id: GOOGLE_WEB_CLIENT_ID,
         callback: async (response) => {
@@ -180,7 +207,7 @@
         text: "signin_with",
         locale: "ko",
       });
-    }
+    });
   }
 
   function openLoginModal() {
