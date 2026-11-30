@@ -63,6 +63,13 @@
   let currentFilter = "all";
   let currentSearch = "";
   let currentDetailId = null;
+  let adminStatsCache = null;
+  let selectedStatsDay = "";
+  let currentAccountFilter = "all";
+  let currentAccountSearch = "";
+  let statsPollTimer = null;
+  let statsLoading = false;
+  let sessionExpiredNotice = false;
 
   function useDemoStore() {
     // 실제 Supabase Edge Function(mato-web-tips)에서 실시간으로 목록·상세·조회수를 가져옴
@@ -96,9 +103,100 @@
       const raw = localStorage.getItem(DEMO_ROSTER_KEY);
       if (raw) return JSON.parse(raw);
     } catch {}
-    const def = { memberCount: 44, checked: Date.now(), members: INITIAL_DEMO_MEMBERS };
+    const def = {
+      memberCount: 45,
+      linkedCount: 12,
+      namedCount: INITIAL_DEMO_MEMBERS.length,
+      checked: Date.now(),
+      members: INITIAL_DEMO_MEMBERS.map((m, idx) => ({ ...m, linked: idx < 3 })),
+    };
     localStorage.setItem(DEMO_ROSTER_KEY, JSON.stringify(def));
     return def;
+  }
+
+  function buildDemoAdminStats(days) {
+    const now = Date.now();
+    const DAY = 86400000;
+    const todayDay = Math.floor((now + 7 * 3600000) / DAY);
+    const totalDays = Math.min(30, Math.max(1, Number(days || 14)));
+    const minDay = todayDay - totalDays + 1;
+
+    const demoAccounts = [
+      { subShort: "admin1", isSelf: true, linked: true, isMember: true, handle: "@Mato_coder", level: "관리자", levelPrice: null, pcCount: 2, browserCount: 3, base: 42 },
+      { subShort: "a1b2c3", isSelf: false, linked: true, isMember: true, handle: "@난다마리", level: "마토 멤버십", levelPrice: 5990, pcCount: 1, browserCount: 2, base: 185 },
+      { subShort: "d4e5f6", isSelf: false, linked: true, isMember: true, handle: "@도레미-j2n", level: "마토 멤버십", levelPrice: 5990, pcCount: 1, browserCount: 1, base: 74 },
+      { subShort: "g7h8i9", isSelf: false, linked: false, isMember: false, handle: "", level: "", levelPrice: null, pcCount: 1, browserCount: 1, base: 29 },
+      { subShort: "j0k1l2", isSelf: false, linked: true, isMember: false, handle: "", level: "", levelPrice: null, pcCount: 0, browserCount: 0, base: 12 },
+    ];
+
+    const accounts = demoAccounts.map((item, idx) => {
+      const byDay = {};
+      let totalCalls = 0;
+      for (let d = minDay; d <= todayDay; d++) {
+        const offset = todayDay - d;
+        const val = Math.max(0, Math.round(item.base * (1 - offset * 0.05) + ((d + idx * 3) % 7) * 4));
+        if (val > 0) {
+          byDay[String(d)] = val;
+          totalCalls += val;
+        }
+      }
+      return {
+        subShort: item.subShort,
+        isSelf: item.isSelf,
+        linked: item.linked,
+        isMember: item.isMember,
+        handle: item.handle,
+        level: item.level,
+        levelPrice: item.levelPrice,
+        pcCount: item.pcCount,
+        browserCount: item.browserCount,
+        byDay,
+        totalCalls,
+      };
+    });
+
+    const daily = [];
+    for (let d = todayDay; d >= minDay; d--) {
+      const key = String(d);
+      let totalCalls = 0;
+      let memberCalls = 0;
+      let activeAccounts = 0;
+      for (const acc of accounts) {
+        const n = acc.byDay[key] || 0;
+        if (n > 0) {
+          totalCalls += n;
+          activeAccounts += 1;
+          if (acc.isMember) memberCalls += n;
+        }
+      }
+      const dateIso = new Date(d * DAY).toISOString().slice(0, 10);
+      daily.push({
+        day: d,
+        dateIso,
+        dateLabel: d === todayDay ? "오늘" : d === todayDay - 1 ? "어제" : dateIso,
+        totalCalls,
+        memberCalls,
+        otherCalls: totalCalls - memberCalls,
+        activeAccounts,
+      });
+    }
+
+    return {
+      serverTime: now,
+      todayDay,
+      days: totalDays,
+      daily,
+      accounts,
+      totals: {
+        activePcs: 5,
+        activeBrowsers: 7,
+        linkedMembers: 3,
+        syncedMembers: 45,
+        totalAccounts: accounts.length,
+        todayCalls: daily[0]?.totalCalls || 0,
+        todayActiveAccounts: daily[0]?.activeAccounts || 0,
+      },
+    };
   }
 
   function escapeHtml(str) {
@@ -186,7 +284,13 @@
       body: JSON.stringify(payload),
     });
     const data = await res.json();
-    if (!res.ok) throw new Error(data.error || "요청 처리에 실패했어요.");
+    if (!res.ok) {
+      if (res.status === 403 && v.signedIn && !v.isDemo) {
+        sessionExpiredNotice = true;
+        updateViewerBanner();
+      }
+      throw new Error(data.error || "요청 처리에 실패했어요.");
+    }
     return data;
   }
 
@@ -196,6 +300,7 @@
     const v = window.MatoAuth.getViewer();
 
     if (!v.signedIn) {
+      stopStatsPolling();
       banner.className = "callout";
       banner.innerHTML = `<strong>로그인 안내</strong> 멤버십 전용 꿀팁을 보려면 오른쪽 위 <button type="button" class="auth-btn" id="bannerLoginBtn" style="padding:3px 10px; margin:0 4px;">로그인</button>을 눌러 Mato에서 인증한 Google 계정으로 로그인하세요.`;
       banner.querySelector("#bannerLoginBtn")?.addEventListener("click", window.MatoAuth.openLoginModal);
@@ -203,13 +308,23 @@
       return;
     }
 
+    if (sessionExpiredNotice && !v.isDemo) {
+      stopStatsPolling();
+      banner.className = "callout warn";
+      banner.innerHTML = `<span class="em-warn">Google 로그인 세션이 만료되었어요 (${escapeHtml(v.email)})</span> 관리자 명단·실시간 사용 현황을 다시 불러오려면 <button type="button" class="auth-btn" id="bannerReloginBtn" style="padding:3px 10px; margin:0 4px;">다시 로그인</button>해 주세요.`;
+      banner.querySelector("#bannerReloginBtn")?.addEventListener("click", window.MatoAuth.openLoginModal);
+      adminPanel.hidden = true;
+      return;
+    }
+
     if (v.isAdmin) {
       banner.className = "callout ok";
-      banner.innerHTML = `<span class="em-ok">관리자 로그인됨 (${escapeHtml(v.email)})</span> 모든 꿀팁 열람, 글 작성·수정·삭제, 멤버십 명단 실시간 업데이트를 사용할 수 있어요.`;
+      banner.innerHTML = `<span class="em-ok">관리자 로그인됨 (${escapeHtml(v.email)})</span> 모든 꿀팁 열람, 글 작성·수정·삭제, 멤버십 명단과 회원 일별 실시간 사용 현황을 볼 수 있어요.`;
       adminPanel.hidden = false;
       return;
     }
 
+    stopStatsPolling();
     adminPanel.hidden = true;
     if (v.isMember) {
       banner.className = "callout ok";
@@ -221,14 +336,18 @@
   }
 
   async function refreshList() {
+    sessionExpiredNotice = false;
     updateViewerBanner();
     const v = window.MatoAuth.getViewer();
 
-    if (useDemoStore()) {
+    if (useDemoStore() || v.isDemo) {
       allTips = loadDemoTips().sort((a, b) => Number(b.pinned) - Number(a.pinned) || b.id - a.id);
       if (v.isAdmin) {
         const r = loadDemoRoster();
         updateRosterUi(r);
+        if (!document.getElementById("adminStatsBox")?.hidden) {
+          await loadAdminStats(true);
+        }
       }
       renderList();
       if (currentDetailId) openTipDetail(currentDetailId);
@@ -238,8 +357,14 @@
     try {
       const data = await apiCall({ action: "list" });
       allTips = data.tips || [];
-      if (v.isAdmin && data.roster) {
+      if (v.signedIn && data.viewer && !data.viewer.signedIn) {
+        sessionExpiredNotice = true;
+        updateViewerBanner();
+      } else if (v.isAdmin && data.roster) {
         updateRosterUi(data.roster);
+        if (!document.getElementById("adminStatsBox")?.hidden) {
+          await loadAdminStats(true);
+        }
       }
       renderList();
       if (currentDetailId) openTipDetail(currentDetailId);
@@ -457,17 +582,127 @@
     }
   }
 
-  // ── Admin Roster Realtime Auto-Sync & Member List ──
-  let cachedRoster = { memberCount: 0, checked: null, members: [] };
+  // ── Admin Roster Realtime Auto-Sync, Member List & Daily Usage Stats ──
+  let cachedRoster = { memberCount: 0, linkedCount: 0, namedCount: 0, checked: null, members: [] };
+
+  function getLevelScore(level, levelPrice) {
+    const clean = (level || "").trim();
+    if (!clean) return -Infinity;
+    if (Number.isFinite(levelPrice)) return 1000000000 + levelPrice;
+    const inlinePrice = /(?:₩|KRW|\$|USD|¥|€)\s*([\d,]+(?:\.\d+)?)|([\d,]+)\s*원/i.exec(clean);
+    if (inlinePrice) {
+      const parsed = Number((inlinePrice[1] || inlinePrice[2]).replace(/,/g, ""));
+      if (Number.isFinite(parsed)) return 1000000 + parsed;
+    }
+    const lower = clean.toLowerCase();
+    const tiers = [
+      [/vvip/, 110],
+      [/vip/, 100],
+      [/마스터|master|레전드|legend|최상/, 90],
+      [/다이아|diamond/, 80],
+      [/플래티넘|플래|platinum/, 70],
+      [/골드|gold/, 60],
+      [/실버|silver/, 50],
+      [/브론즈|bronze/, 40],
+      [/프로|pro/, 30],
+      [/플러스|plus/, 20],
+    ];
+    let tierScore = 0;
+    for (const [re, val] of tiers) {
+      if (re.test(lower)) {
+        tierScore = val;
+        break;
+      }
+    }
+    const numMatch = /(\d+)\s*(?:단계|레벨|tier|lv)/i.exec(clean) || /\b(\d+)\b/.exec(clean);
+    const numScore = numMatch ? Math.min(999, Number(numMatch[1]) || 0) : 0;
+    return tierScore * 1000 + numScore;
+  }
+
+  function parseStudioCsv(text) {
+    const rows = [];
+    let row = [];
+    let cell = "";
+    let inQuote = false;
+    const src = String(text || "").replace(/^\uFEFF/, "");
+    for (let i = 0; i < src.length; i++) {
+      const ch = src[i];
+      if (inQuote) {
+        if (ch === '"') {
+          if (src[i + 1] === '"') {
+            cell += '"';
+            i += 1;
+          } else {
+            inQuote = false;
+          }
+        } else {
+          cell += ch;
+        }
+      } else if (ch === '"') {
+        inQuote = true;
+      } else if (ch === ",") {
+        row.push(cell.trim());
+        cell = "";
+      } else if (ch === "\n" || ch === "\r") {
+        if (ch === "\r" && src[i + 1] === "\n") i += 1;
+        row.push(cell.trim());
+        cell = "";
+        if (row.some(Boolean)) rows.push(row);
+        row = [];
+      } else {
+        cell += ch;
+      }
+    }
+    if (cell.length || row.length) {
+      row.push(cell.trim());
+      if (row.some(Boolean)) rows.push(row);
+    }
+    if (!rows.length) return [];
+
+    const header = rows[0];
+    const looksHeader = header.some((c) => /회원|member|등급|level|tier|채널|channel/i.test(c));
+    const dataRows = looksHeader ? rows.slice(1) : rows;
+    const handleIdx = looksHeader ? header.findIndex((c) => /^(회원|member|이름|name|channel\s*name)/i.test(c)) : 0;
+    const levelIdx = looksHeader ? header.findIndex((c) => /현재\s*등급|등급|current\s*level|level|tier/i.test(c)) : 1;
+    const idPattern = /\b(UC[A-Za-z0-9_-]{22})\b/;
+    const map = new Map();
+    for (const r of dataRows) {
+      let id = "";
+      for (const v of r) {
+        const m = idPattern.exec(v);
+        if (m) {
+          id = m[1];
+          break;
+        }
+      }
+      if (!id) continue;
+      const handle = (handleIdx >= 0 && r[handleIdx] ? r[handleIdx] : id).trim();
+      const level = (levelIdx >= 0 && r[levelIdx] ? r[levelIdx] : "").trim();
+      if (!map.has(id)) map.set(id, { id, handle, level });
+    }
+    return [...map.values()];
+  }
 
   function updateRosterUi(roster) {
+    const members = Array.isArray(roster?.members) ? roster.members : [];
+    const linkedCount = typeof roster?.linkedCount === "number"
+      ? roster.linkedCount
+      : members.filter((m) => m.linked).length;
+    const namedCount = typeof roster?.namedCount === "number"
+      ? roster.namedCount
+      : members.filter((m) => Boolean(m.handle)).length;
+
     cachedRoster = {
-      memberCount: Number(roster?.memberCount || 0),
+      memberCount: Number(roster?.memberCount || members.length || 0),
+      linkedCount,
+      namedCount,
       checked: roster?.checked || null,
-      members: Array.isArray(roster?.members) ? roster.members : [],
+      members,
     };
+
     document.getElementById("rosterMeta").textContent =
-      `현재 동기화된 유료 멤버십: ${cachedRoster.memberCount}명 · 마지막 갱신: ${formatDateTime(cachedRoster.checked)}`;
+      `현재 동기화된 유료 멤버십: ${cachedRoster.memberCount}명 (Mato 연동 ${cachedRoster.linkedCount}명) · 마지막 갱신: ${formatDateTime(cachedRoster.checked)}`;
+
     const toggleBtn = document.getElementById("toggleMemberListBtn");
     const box = document.getElementById("memberListBox");
     toggleBtn.textContent = box.hidden
@@ -478,45 +713,310 @@
 
   function renderMemberList() {
     const heading = document.getElementById("memberListHeading");
+    const linkedBadge = document.getElementById("memberLinkedBadge");
     const updated = document.getElementById("memberListUpdated");
     const listEl = document.getElementById("memberList");
     const q = (document.getElementById("memberSearchInput")?.value || "").trim().toLowerCase();
 
     heading.textContent = `멤버십 리스트 (${cachedRoster.memberCount}명)`;
+    if (linkedBadge) linkedBadge.textContent = `Mato 연동 ${cachedRoster.linkedCount}명`;
     updated.textContent = cachedRoster.checked ? formatDateTime(cachedRoster.checked) : "갱신 전";
 
-    const items = cachedRoster.members.filter((m) =>
-      !q || `${m.handle || ""} ${m.level || ""}`.toLowerCase().includes(q)
-    );
+    const namedMembers = cachedRoster.members.filter((m) => Boolean(m.handle || m.level));
+    const items = namedMembers
+      .filter((m) => !q || `${m.handle || ""} ${m.level || ""} ${m.hashShort || ""}`.toLowerCase().includes(q))
+      .slice()
+      .sort((a, b) => {
+        const sa = getLevelScore(a.level, a.levelPrice);
+        const sb = getLevelScore(b.level, b.levelPrice);
+        if (sa !== sb) return sb > sa ? 1 : -1;
+        const la = (a.level || "").trim();
+        const lb = (b.level || "").trim();
+        if (la !== lb) return lb.localeCompare(la, "ko");
+        return (a.handle || "").localeCompare(b.handle || "", "ko");
+      });
 
-    if (!items.length) {
+    if (!namedMembers.length) {
       listEl.innerHTML = `<li class="member-empty">${
-        cachedRoster.memberCount > 0 && !q
-          ? `현재 총 ${cachedRoster.memberCount}명이 해시로 동기화되어 있어요. 실시간 업데이트를 누르면 최신 명단과 인원수가 갱신돼요.`
-          : "검색 결과가 없어요."
+        cachedRoster.memberCount > 0
+          ? `현재 총 ${cachedRoster.memberCount}명이 해시로 동기화되어 있어요(Mato 계정 연동 ${cachedRoster.linkedCount}명). Chrome 확장에서 <strong>Studio 자동 업데이트</strong>를 한 번 실행하거나 위 <strong>Studio CSV 명단 반영</strong> 버튼으로 CSV를 올리면 회원 핸들·등급 명단이 바로 표시돼요.`
+          : "동기화된 멤버십 명단이 아직 없어요."
       }</li>`;
       return;
     }
 
-    listEl.innerHTML = items
+    if (!items.length) {
+      listEl.innerHTML = `<li class="member-empty">검색 결과가 없어요.</li>`;
+      return;
+    }
+
+    const groups = [];
+    for (const m of items) {
+      const key = (m.level || "").trim();
+      const last = groups[groups.length - 1];
+      if (last && last.level === key) last.items.push(m);
+      else groups.push({ level: key, items: [m] });
+    }
+
+    const htmlParts = [];
+    for (const g of groups) {
+      htmlParts.push(
+        `<li class="member-group-title">${escapeHtml(g.level || "등급 미확인")} · ${g.items.length}명</li>`
+      );
+      for (const m of g.items) {
+        const handleText = m.handle || `회원 #${m.hashShort || "—"}`;
+        const handleHtml = m.handle && m.handle.startsWith("@")
+          ? `<a href="https://www.youtube.com/${encodeURIComponent(m.handle)}" target="_blank" rel="noopener noreferrer">${escapeHtml(handleText)}</a>`
+          : `<strong>${escapeHtml(handleText)}</strong>`;
+        const linkedPill = m.linked ? `<span class="pill ok">Mato 연동</span>` : "";
+        htmlParts.push(`
+          <li>
+            <span class="member-row-name">${handleHtml}${linkedPill}</span>
+            <span class="member-level">${escapeHtml(m.level || "유료 멤버십")}</span>
+          </li>
+        `);
+      }
+    }
+    listEl.innerHTML = htmlParts.join("");
+  }
+
+  function renderAdminStats() {
+    const stats = adminStatsCache;
+    if (!stats) return;
+    const daily = Array.isArray(stats.daily) ? stats.daily : [];
+    const daySelect = document.getElementById("statsDay");
+    const prevDay = selectedStatsDay || daySelect.value;
+
+    daySelect.innerHTML = daily
+      .map((d) => {
+        const label = d.dateLabel + (d.dateLabel === "오늘" || d.dateLabel === "어제" ? ` (${d.dateIso})` : "");
+        return `<option value="${escapeHtml(String(d.day))}">${escapeHtml(label)}</option>`;
+      })
+      .join("");
+
+    const activeDay = daily.some((d) => String(d.day) === String(prevDay))
+      ? String(prevDay)
+      : String(stats.todayDay || daily[0]?.day || "");
+    selectedStatsDay = activeDay;
+    daySelect.value = activeDay;
+
+    const dayInfo = daily.find((d) => String(d.day) === activeDay) || {
+      dateLabel: "오늘",
+      dateIso: "",
+      totalCalls: 0,
+      memberCalls: 0,
+      otherCalls: 0,
+      activeAccounts: 0,
+    };
+    const t = stats.totals || {};
+
+    document.getElementById("statsSubMeta").textContent =
+      `한국시간 오전 2시 초기화 기준 · 마지막 조회: ${formatDateTime(stats.serverTime || Date.now())}`;
+
+    const kpis = [
+      { label: `${dayInfo.dateLabel} 전체 호출`, value: `${Number(dayInfo.totalCalls || 0).toLocaleString()}회`, tone: "accent" },
+      { label: "멤버십 호출", value: `${Number(dayInfo.memberCalls || 0).toLocaleString()}회`, tone: "ok" },
+      { label: "일반·관리자 호출", value: `${Number(dayInfo.otherCalls || 0).toLocaleString()}회`, tone: "" },
+      { label: `${dayInfo.dateLabel} 이용 계정`, value: `${Number(dayInfo.activeAccounts || 0)}명 / 전체 ${Number(t.totalAccounts || 0)}명`, tone: "" },
+      { label: "실시간 접속", value: `PC ${Number(t.activePcs || 0)}대 · 브라우저 ${Number(t.activeBrowsers || 0)}개`, tone: t.activeBrowsers ? "ok" : "" },
+      { label: "연동 멤버십", value: `${Number(t.linkedMembers || 0)}명 / 동기화 ${Number(t.syncedMembers || 0)}명`, tone: "" },
+    ];
+    document.getElementById("statsSummary").innerHTML = kpis
       .map(
-        (m) => `
-        <li>
-          <strong>${escapeHtml(m.handle || "회원")}</strong>
-          <span class="muted" style="font-size:12.5px;">${escapeHtml(m.level || "유료 멤버십")}</span>
-        </li>`
+        (k) => `
+          <div class="stats-kpi ${k.tone}">
+            <span class="stats-kpi-label">${escapeHtml(k.label)}</span>
+            <strong class="stats-kpi-value">${escapeHtml(k.value)}</strong>
+          </div>
+        `
       )
       .join("");
+
+    const maxCalls = Math.max(1, ...daily.map((d) => Number(d.totalCalls || 0)));
+    const dailyEl = document.getElementById("statsDaily");
+    dailyEl.innerHTML = daily
+      .map((d) => {
+        const isSelected = String(d.day) === activeDay;
+        const pct = Math.round((Number(d.totalCalls || 0) / maxCalls) * 100);
+        const dateTitle = d.dateLabel + (d.dateLabel === "오늘" || d.dateLabel === "어제" ? ` · ${d.dateIso}` : "");
+        return `
+          <li>
+            <button type="button" class="stats-daily-row${isSelected ? " active" : ""}" data-stats-day="${escapeHtml(String(d.day))}">
+              <div class="stats-daily-top">
+                <strong>${escapeHtml(dateTitle)}</strong>
+                <span class="stats-meta">총 ${Number(d.totalCalls || 0).toLocaleString()}회 (멤버십 ${Number(d.memberCalls || 0).toLocaleString()}회 · ${Number(d.activeAccounts || 0)}명)</span>
+              </div>
+              <div class="stats-bar"><span style="width:${pct}%"></span></div>
+            </button>
+          </li>
+        `;
+      })
+      .join("");
+
+    dailyEl.querySelectorAll("[data-stats-day]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        selectedStatsDay = btn.getAttribute("data-stats-day") || "";
+        renderAdminStats();
+      });
+    });
+
+    const q = currentAccountSearch.trim().toLowerCase();
+    const accounts = (stats.accounts || [])
+      .filter((acc) => {
+        if (currentAccountFilter === "member" && !acc.isMember) return false;
+        if (currentAccountFilter === "other" && acc.isMember) return false;
+        if (currentAccountFilter === "online" && !(acc.pcCount > 0 || acc.browserCount > 0)) return false;
+        if (q) {
+          const hay = `${acc.handle || ""} ${acc.level || ""} #${acc.subShort || ""} ${acc.isMember ? "멤버십" : acc.linked ? "일반" : "미연동"}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      })
+      .slice()
+      .sort(
+        (a, b) =>
+          (b.byDay?.[activeDay] || 0) - (a.byDay?.[activeDay] || 0) ||
+          b.pcCount - a.pcCount ||
+          b.totalCalls - a.totalCalls
+      );
+
+    const countBadge = document.getElementById("statsAccountsCount");
+    if (countBadge) countBadge.textContent = `${accounts.length}명`;
+
+    const accountsEl = document.getElementById("statsAccounts");
+    if (!accounts.length) {
+      accountsEl.innerHTML = `<li class="stats-account-empty">조건에 맞는 회원 사용 내역이 아직 없어요.</li>`;
+      return;
+    }
+
+    accountsEl.innerHTML = accounts
+      .map((acc) => {
+        const displayName = acc.handle
+          ? `${acc.handle}${acc.level ? ` (${acc.level})` : ""}`
+          : acc.isMember
+            ? `유료 멤버십 #${acc.subShort}`
+            : acc.linked
+              ? `일반 #${acc.subShort}`
+              : `미연동 #${acc.subShort}`;
+        const roleBadge = acc.isMember
+          ? `<span class="pill ok">유료 멤버십</span>`
+          : acc.linked
+            ? `<span class="pill">일반</span>`
+            : `<span class="pill warn">미연동</span>`;
+        const selfBadge = acc.isSelf ? `<span class="pill accent">본인</span>` : "";
+        const onlineBadge = acc.browserCount > 0
+          ? `<span class="pill ok"><span class="online-dot"></span>접속 중 · PC ${acc.pcCount}대 / 브라우저 ${acc.browserCount}개</span>`
+          : `<span class="muted" style="font-size:12px;">오프라인</span>`;
+        const dayUsed = Number(acc.byDay?.[activeDay] || 0);
+        const periodTotal = Number(acc.totalCalls || 0);
+
+        return `
+          <li class="stats-account-row">
+            <div class="stats-account-main">
+              <div class="stats-account-title">
+                <strong>${escapeHtml(displayName)}</strong>
+                ${roleBadge}
+                ${selfBadge}
+              </div>
+              <div class="stats-account-sub">
+                ${onlineBadge}
+                <span class="muted" style="font-size:12px;">식별 #${escapeHtml(acc.subShort || "")} · 기간 누적 ${periodTotal.toLocaleString()}회</span>
+              </div>
+            </div>
+            <div class="stats-account-calls">
+              <strong>${dayUsed.toLocaleString()}회</strong>
+              <span>${escapeHtml(dayInfo.dateLabel)}</span>
+            </div>
+          </li>
+        `;
+      })
+      .join("");
+  }
+
+  async function loadAdminStats(silent = false) {
+    if (statsLoading) return;
+    const v = window.MatoAuth.getViewer();
+    if (!v.isAdmin) return;
+
+    const btn = document.getElementById("refreshAdminStatsBtn");
+    const statusEl = document.getElementById("statsStatus");
+    const rangeDays = Number(document.getElementById("statsRange")?.value || 14);
+
+    statsLoading = true;
+    if (btn && !silent) btn.disabled = true;
+    if (statusEl && !silent) {
+      statusEl.style.color = "var(--ink-soft)";
+      statusEl.textContent = "회원 리스트와 일별 사용 횟수를 불러오는 중이에요...";
+    }
+
+    try {
+      if (useDemoStore() || v.isDemo) {
+        adminStatsCache = buildDemoAdminStats(rangeDays);
+      } else {
+        adminStatsCache = await apiCall({ action: "adminStats", days: rangeDays });
+      }
+      renderAdminStats();
+      if (statusEl) {
+        statusEl.style.color = "var(--ink-soft)";
+        statusEl.textContent = "";
+      }
+    } catch (err) {
+      if (statusEl) {
+        statusEl.style.color = "var(--warn)";
+        statusEl.textContent = err.message;
+      }
+    } finally {
+      statsLoading = false;
+      if (btn) btn.disabled = false;
+    }
+  }
+
+  function stopStatsPolling() {
+    if (statsPollTimer) {
+      clearInterval(statsPollTimer);
+      statsPollTimer = null;
+    }
+  }
+
+  function syncStatsPolling() {
+    stopStatsPolling();
+    const box = document.getElementById("adminStatsBox");
+    const autoCheck = document.getElementById("statsAutoRefresh");
+    const liveBadge = document.getElementById("statsLiveBadge");
+    const v = window.MatoAuth.getViewer();
+    const shouldPoll = Boolean(
+      v.isAdmin &&
+      !sessionExpiredNotice &&
+      box &&
+      !box.hidden &&
+      autoCheck?.checked &&
+      document.visibilityState === "visible"
+    );
+    if (liveBadge) {
+      liveBadge.className = autoCheck?.checked ? "pill ok" : "pill";
+      liveBadge.innerHTML = autoCheck?.checked ? `<span class="live-dot"></span>실시간` : "수동";
+    }
+    if (!shouldPoll) return;
+    statsPollTimer = setInterval(() => {
+      const latestBox = document.getElementById("adminStatsBox");
+      const latestViewer = window.MatoAuth.getViewer();
+      if (!latestViewer.isAdmin || !latestBox || latestBox.hidden || document.visibilityState !== "visible") {
+        stopStatsPolling();
+        return;
+      }
+      void loadAdminStats(true);
+    }, 15000);
   }
 
   async function runRealtimeSync() {
     const btn = document.getElementById("syncRosterBtn");
     const resultEl = document.getElementById("rosterResult");
+    const v = window.MatoAuth.getViewer();
     btn.disabled = true;
     resultEl.style.color = "var(--ink-soft)";
     resultEl.textContent = "최신 유료 멤버십 명단을 실시간으로 불러와 업데이트하는 중이에요...";
 
-    if (useDemoStore()) {
+    if (useDemoStore() || v.isDemo) {
       setTimeout(() => {
         const prev = loadDemoRoster();
         const next = { ...prev, checked: Date.now() };
@@ -534,6 +1034,61 @@
       updateRosterUi(res.roster);
       resultEl.style.color = "var(--ok)";
       resultEl.textContent = res.message || `완료! 유료 멤버십 ${res.roster.memberCount}명 명단을 실시간 반영했어요.`;
+      if (!document.getElementById("adminStatsBox")?.hidden) {
+        await loadAdminStats(true);
+      }
+    } catch (err) {
+      resultEl.style.color = "var(--warn)";
+      resultEl.textContent = err.message;
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  async function handleStudioCsvUpload(event) {
+    const file = event.target?.files?.[0];
+    if (!file) return;
+    const resultEl = document.getElementById("rosterResult");
+    const btn = document.getElementById("importRosterCsvBtn");
+    const v = window.MatoAuth.getViewer();
+
+    try {
+      const text = await file.text();
+      const parsed = parseStudioCsv(text);
+      if (!parsed.length) {
+        resultEl.style.color = "var(--warn)";
+        resultEl.textContent = "CSV에서 YouTube 채널 ID(UC...)를 찾지 못했어요. YouTube Studio → 수익 창출 → 멤버십 → 회원 목록 CSV를 선택하세요.";
+        return;
+      }
+
+      btn.disabled = true;
+      resultEl.style.color = "var(--ink-soft)";
+      resultEl.textContent = `Studio 명단 ${parsed.length}명을 반영하는 중이에요...`;
+
+      if (useDemoStore() || v.isDemo) {
+        const next = {
+          memberCount: parsed.length,
+          linkedCount: Math.min(parsed.length, 3),
+          namedCount: parsed.length,
+          checked: Date.now(),
+          members: parsed.map((m, idx) => ({ handle: m.handle, level: m.level, levelPrice: null, linked: idx < 3 })),
+        };
+        localStorage.setItem(DEMO_ROSTER_KEY, JSON.stringify(next));
+        updateRosterUi(next);
+        resultEl.style.color = "var(--ok)";
+        resultEl.textContent = `Studio 명단 ${parsed.length}명을 반영했어요.`;
+        return;
+      }
+
+      const res = await apiCall({ action: "importRosterCsv", members: parsed });
+      updateRosterUi(res.roster);
+      resultEl.style.color = "var(--ok)";
+      resultEl.textContent = res.message || `Studio 명단 ${res.importedCount}명을 반영했어요.`;
+      document.getElementById("memberListBox").hidden = false;
+      updateRosterUi(cachedRoster);
+      if (!document.getElementById("adminStatsBox")?.hidden) {
+        await loadAdminStats(true);
+      }
     } catch (err) {
       resultEl.style.color = "var(--warn)";
       resultEl.textContent = err.message;
@@ -576,6 +1131,54 @@
       updateRosterUi(cachedRoster);
     });
     document.getElementById("memberSearchInput").addEventListener("input", renderMemberList);
+
+    document.getElementById("importRosterCsvBtn")?.addEventListener("click", () => {
+      const input = document.getElementById("importRosterCsvFile");
+      if (!input) return;
+      input.value = "";
+      input.click();
+    });
+    document.getElementById("importRosterCsvFile")?.addEventListener("change", handleStudioCsvUpload);
+
+    document.getElementById("toggleAdminStatsBtn")?.addEventListener("click", async () => {
+      const box = document.getElementById("adminStatsBox");
+      const btn = document.getElementById("toggleAdminStatsBtn");
+      const nextHidden = !box.hidden;
+      box.hidden = nextHidden;
+      btn.textContent = nextHidden ? "회원 · 일별 사용 현황" : "사용 현황 닫기";
+      if (!nextHidden) {
+        await loadAdminStats(false);
+      }
+      syncStatsPolling();
+    });
+    document.getElementById("refreshAdminStatsBtn")?.addEventListener("click", () => loadAdminStats(false));
+    document.getElementById("statsDay")?.addEventListener("change", (e) => {
+      selectedStatsDay = e.target.value;
+      renderAdminStats();
+    });
+    document.getElementById("statsRange")?.addEventListener("change", () => loadAdminStats(false));
+    document.getElementById("statsAutoRefresh")?.addEventListener("change", syncStatsPolling);
+    document.querySelectorAll("[data-acc-filter]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-acc-filter]").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentAccountFilter = btn.getAttribute("data-acc-filter") || "all";
+        renderAdminStats();
+      });
+    });
+    document.getElementById("statsAccountSearch")?.addEventListener("input", (e) => {
+      currentAccountSearch = e.target.value;
+      renderAdminStats();
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") {
+        const box = document.getElementById("adminStatsBox");
+        if (box && !box.hidden && window.MatoAuth.getViewer().isAdmin) {
+          void loadAdminStats(true);
+        }
+      }
+      syncStatsPolling();
+    });
 
     window.addEventListener("mato-auth-changed", refreshList);
     refreshList();

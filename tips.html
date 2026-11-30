@@ -96,6 +96,9 @@
           <button type="button" class="btn btn-primary" id="openEditorBtn">+ 새 꿀팁 작성</button>
           <button type="button" class="btn btn-accent" id="syncRosterBtn">멤버십 실시간 업데이트</button>
           <button type="button" class="btn btn-outline" id="toggleMemberListBtn">멤버십 리스트 보기</button>
+          <button type="button" class="btn btn-outline" id="toggleAdminStatsBtn">회원 · 일별 사용 현황</button>
+          <button type="button" class="btn btn-outline" id="importRosterCsvBtn">Studio CSV 명단 반영</button>
+          <input type="file" id="importRosterCsvFile" accept=".csv,.txt" hidden>
         </div>
       </div>
 
@@ -104,10 +107,58 @@
       <div id="memberListBox" class="member-list-box" hidden>
         <div class="member-list-head">
           <strong id="memberListHeading">멤버십 리스트 (0명)</strong>
-          <span id="memberListUpdated" class="pill">확인 중</span>
+          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+            <span id="memberLinkedBadge" class="pill ok">연동 0명</span>
+            <span id="memberListUpdated" class="pill">확인 중</span>
+          </div>
         </div>
         <input type="search" id="memberSearchInput" class="board-search" style="width:100%; margin:10px 0;" placeholder="핸들 또는 등급 검색" aria-label="멤버십 회원 검색">
         <ul id="memberList" class="member-list"></ul>
+      </div>
+
+      <div id="adminStatsBox" class="admin-stats-box" hidden>
+        <div class="stats-head">
+          <div>
+            <strong style="font-size:15.5px;">회원 리스트 · 일별 실시간 사용 현황</strong>
+            <div class="muted" id="statsSubMeta" style="font-size:12.5px; margin-top:2px;">한국시간 오전 2시 초기화 기준</div>
+          </div>
+          <div class="stats-controls">
+            <span id="statsLiveBadge" class="pill ok"><span class="live-dot"></span>실시간</span>
+            <select id="statsDay" aria-label="날짜 선택"></select>
+            <select id="statsRange" aria-label="조회 기간">
+              <option value="7">최근 7일</option>
+              <option value="14" selected>최근 14일</option>
+              <option value="30">최근 30일</option>
+            </select>
+            <label class="stats-auto-toggle">
+              <input type="checkbox" id="statsAutoRefresh" checked>
+              <span>15초 자동갱신</span>
+            </label>
+            <button type="button" class="btn btn-outline" id="refreshAdminStatsBtn" style="padding:6px 11px; font-size:13px;">새로고침</button>
+          </div>
+        </div>
+
+        <p id="statsStatus" class="muted" role="status" style="margin:8px 0 0; font-size:13px;"></p>
+
+        <div id="statsSummary" class="stats-kpi-grid"></div>
+
+        <h4 class="stats-subhead">날짜별 실시간 사용 횟수 <span class="muted" style="font-weight:500;">(날짜를 누르면 아래 회원별 상세가 전환돼요)</span></h4>
+        <ul id="statsDaily" class="stats-daily-list"></ul>
+
+        <div class="stats-account-head">
+          <h4 class="stats-subhead" style="margin:0;">회원 리스트 · 선택 날짜 계정별 상세</h4>
+          <span id="statsAccountsCount" class="pill">0명</span>
+        </div>
+        <div class="stats-account-toolbar">
+          <div class="stats-filter-pills" id="statsAccountFilters" role="tablist" aria-label="회원 필터">
+            <button type="button" class="filter-tab active" data-acc-filter="all">전체</button>
+            <button type="button" class="filter-tab" data-acc-filter="member">유료 멤버십</button>
+            <button type="button" class="filter-tab" data-acc-filter="other">일반·미연동</button>
+            <button type="button" class="filter-tab" data-acc-filter="online">현재 접속 중</button>
+          </div>
+          <input type="search" id="statsAccountSearch" class="board-search" placeholder="핸들 · 등급 · 식별코드(#) 검색" aria-label="회원 사용 현황 검색">
+        </div>
+        <ul id="statsAccounts" class="stats-account-list"></ul>
       </div>
     </section>
 
