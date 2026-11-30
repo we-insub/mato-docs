@@ -75,6 +75,10 @@
         <p class="muted" style="margin-top:0;">
           Mato 확장에서 사용한 Google 계정으로 로그인하면 유료 멤버십 등급이 자동으로 연동돼요.
         </p>
+        <div class="callout warn" style="margin:10px 0 14px; font-size:13.5px;">
+          <span class="em-warn">멤버십 회원 필수 확인</span><br>
+          마토 유튜브(<strong>@Mato_coder</strong>) 채널을 구독하고 유료 멤버십에 가입하신 분은 <strong>반드시 멤버십에 가입한 Google 계정으로 로그인</strong>해 주세요. 다른 계정으로 로그인하면 멤버십 혜택이 연동되지 않아요.
+        </div>
         <div id="matoGoogleBtnWrap" style="margin:14px 0;"></div>
         <div id="matoOauthNotice" class="callout" style="display:none;">
           <strong>Google 웹 로그인 연결 준비 중</strong><br>
