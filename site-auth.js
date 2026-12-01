@@ -32,29 +32,56 @@
     window.dispatchEvent(new CustomEvent("mato-auth-changed", { detail: getViewer() }));
   }
 
+  const TIER_RANK = { free: 0, bronze: 1, silver: 2, gold: 3 };
+
+  function normalizeTier(raw, isMemberFallback) {
+    const clean = String(raw || "").trim().toLowerCase();
+    if (clean in TIER_RANK) return clean;
+    return isMemberFallback ? "bronze" : "free";
+  }
+
   function getViewer() {
     const s = readSession();
     if (!s) {
-      return { signedIn: false, email: "", name: "", isAdmin: false, isMember: false, role: "guest", token: "", isDemo: false };
+      return {
+        signedIn: false,
+        email: "",
+        name: "",
+        isAdmin: false,
+        isMember: false,
+        tier: "free",
+        tierRank: 0,
+        levelLabel: "",
+        role: "guest",
+        token: "",
+        isDemo: false,
+      };
     }
     const email = String(s.email).toLowerCase();
     const isAdmin = ADMIN_EMAILS.has(email) || Boolean(s.isAdmin);
-    const isMember = isAdmin || Boolean(s.isMember);
+    const tier = isAdmin ? "gold" : normalizeTier(s.tier, Boolean(s.isMember));
+    const tierRank = TIER_RANK[tier] ?? 0;
+    const isMember = isAdmin || tierRank >= 1 || Boolean(s.isMember);
     return {
       signedIn: true,
       email,
       name: s.name || email.split("@")[0],
       isAdmin,
       isMember,
+      tier,
+      tierRank,
+      levelLabel: s.levelLabel || "",
       role: isAdmin ? "admin" : isMember ? "member" : "free",
       token: s.token || "",
       isDemo: Boolean(s.isDemo),
     };
   }
 
-  function roleLabel(role) {
+  function roleLabel(role, tier) {
     if (role === "admin") return { text: "관리자", cls: "pill accent" };
-    if (role === "member") return { text: "유료 멤버십", cls: "pill ok" };
+    if (tier === "gold") return { text: "🥇 Gold", cls: "pill tier-gold" };
+    if (tier === "silver") return { text: "🥈 Silver", cls: "pill tier-silver" };
+    if (tier === "bronze" || role === "member") return { text: "🥉 Bronze", cls: "pill tier-bronze" };
     if (role === "free") return { text: "일반 회원", cls: "pill" };
     return { text: "비회원", cls: "pill" };
   }
@@ -95,11 +122,17 @@
               <button type="button" class="demo-role-btn" data-demo-email="wemato0811@gmail.com" data-demo-role="admin">
                 <span>wemato0811@gmail.com</span><span class="pill accent">관리자</span>
               </button>
-              <button type="button" class="demo-role-btn" data-demo-email="member@example.com" data-demo-role="member">
-                <span>member@example.com</span><span class="pill ok">유료 멤버십</span>
+              <button type="button" class="demo-role-btn" data-demo-email="gold@example.com" data-demo-role="member" data-demo-tier="gold">
+                <span>gold@example.com</span><span class="pill tier-gold">🥇 Gold (30,000원+)</span>
               </button>
-              <button type="button" class="demo-role-btn" data-demo-email="free@example.com" data-demo-role="free">
-                <span>free@example.com</span><span class="pill">일반 회원</span>
+              <button type="button" class="demo-role-btn" data-demo-email="silver@example.com" data-demo-role="member" data-demo-tier="silver">
+                <span>silver@example.com</span><span class="pill tier-silver">🥈 Silver (12,000원+)</span>
+              </button>
+              <button type="button" class="demo-role-btn" data-demo-email="bronze@example.com" data-demo-role="member" data-demo-tier="bronze">
+                <span>bronze@example.com</span><span class="pill tier-bronze">🥉 Bronze (5,990원+)</span>
+              </button>
+              <button type="button" class="demo-role-btn" data-demo-email="free@example.com" data-demo-role="free" data-demo-tier="free">
+                <span>free@example.com</span><span class="pill">일반 회원 (무료)</span>
               </button>
             </div>
           </div>
@@ -117,11 +150,15 @@
       btn.addEventListener("click", () => {
         const email = btn.getAttribute("data-demo-email");
         const role = btn.getAttribute("data-demo-role");
+        const tier = btn.getAttribute("data-demo-tier") || (role === "admin" ? "gold" : role === "member" ? "bronze" : "free");
         writeSession({
           email,
           name: email.split("@")[0],
           isAdmin: role === "admin",
           isMember: role === "admin" || role === "member",
+          tier,
+          tierRank: TIER_RANK[tier] ?? 0,
+          levelLabel: tier === "free" ? "" : tier.toUpperCase(),
           token: "local-demo-token",
           isDemo: true,
         });
@@ -194,6 +231,9 @@
               name: data.viewer.name,
               isAdmin: data.viewer.isAdmin,
               isMember: data.viewer.isMember,
+              tier: data.viewer.tier || (data.viewer.isAdmin ? "gold" : data.viewer.isMember ? "bronze" : "free"),
+              tierRank: data.viewer.tierRank ?? 0,
+              levelLabel: data.viewer.levelLabel || "",
               token: response.credential,
               isDemo: false,
             });
@@ -238,7 +278,7 @@
       slot.querySelector("#openLoginBtn").addEventListener("click", openLoginModal);
       return;
     }
-    const badge = roleLabel(v.role);
+    const badge = roleLabel(v.role, v.tier);
     slot.innerHTML = `
       <span class="auth-user-chip" title="${v.email}">
         <span class="${badge.cls}">${badge.text}</span>

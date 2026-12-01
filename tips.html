@@ -20,7 +20,7 @@
   <meta name="twitter:image" content="https://matomcp.com/icons/mato-128.png">
   <link rel="icon" type="image/png" sizes="48x48" href="https://matomcp.com/icons/mato-48.png">
   <link rel="apple-touch-icon" sizes="128x128" href="https://matomcp.com/icons/mato-128.png">
-  <link rel="stylesheet" href="doc.css?v=20261201-2">
+  <link rel="stylesheet" href="doc.css?v=20261201-16">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -76,10 +76,10 @@
   <main>
     <!-- Hero -->
     <section class="hero">
-      <span class="hero-badge">실전 활용 · 멤버십 전용 공간</span>
+      <span class="hero-badge">AI 입문 · 웹 운영 · 멤버십 실전 가이드</span>
       <h1>Mato 꿀팁 게시판</h1>
       <p class="hero-lead">
-        Mato 사용법과 실전 프롬프트는 누구나 무료로 볼 수 있어요. <strong>🔒 멤버십 전용</strong> 글에는 애드센스·웹 운영 수익화 노하우가 올라가며, 유료 멤버십 Google 계정으로 로그인하면 열람할 수 있어요.
+        AI 입문·웹 제작·도구 설명서는 누구나 무료로 볼 수 있어요. <strong>Bronze · Silver · Gold</strong> 글에는 검색 유입 설계·자동화 코드·수익화 노하우가 올라가며, 유튜브 멤버십 Google 계정으로 로그인하면 등급에 맞게 열람할 수 있어요.
       </p>
       <div id="viewerBanner" class="callout" style="margin-top:14px;"></div>
     </section>
@@ -94,6 +94,7 @@
         </div>
         <div class="btn-row" style="margin:0;">
           <button type="button" class="btn btn-primary" id="openEditorBtn">+ 새 꿀팁 작성</button>
+          <button type="button" class="btn btn-outline" id="toggleRoadmapBtn">글감 ERD 로드맵</button>
           <button type="button" class="btn btn-accent" id="syncRosterBtn">멤버십 실시간 업데이트</button>
           <button type="button" class="btn btn-outline" id="toggleMemberListBtn">멤버십 리스트 보기</button>
           <button type="button" class="btn btn-outline" id="toggleAdminStatsBtn">회원 · 일별 사용 현황</button>
@@ -103,6 +104,21 @@
       </div>
 
       <p id="rosterResult" class="muted" role="status" style="margin:6px 0 0; font-weight:650;"></p>
+
+      <!-- 관리자 전용 글감 ERD 로드맵 (iframe) -->
+      <div id="adminRoadmapBox" class="admin-roadmap-box" hidden>
+        <div class="roadmap-head">
+          <div>
+            <strong style="font-size:15.5px;">글감 ERD 로드맵 · 연결 흐름과 진행 체크</strong>
+            <div class="muted" style="font-size:12.5px; margin-top:2px;">카테고리별 흐름 화살표와 꼬꼬무 연결을 보면서 박스를 클릭해 체크·수정·저장할 수 있어요.</div>
+          </div>
+          <div class="btn-row" style="margin:0;">
+            <button type="button" class="btn btn-primary" id="toggleRoadmapFsBtn">전체화면</button>
+            <a class="btn btn-outline" href="roadmap-erd.html" target="_blank" rel="noopener noreferrer">새 탭 ↗</a>
+          </div>
+        </div>
+        <iframe id="roadmapErdFrame" src="about:blank" title="관리자 글감 ERD 로드맵" class="roadmap-iframe"></iframe>
+      </div>
 
       <div id="adminStatsBox" class="admin-stats-box" hidden>
         <div class="stats-head">
@@ -165,12 +181,34 @@
     <!-- Board List View -->
     <section class="section-card" id="boardListSection">
       <div class="board-toolbar">
-        <div class="filter-tabs" role="tablist" aria-label="글 필터">
-          <button type="button" class="filter-tab active" data-filter="all">전체</button>
-          <button type="button" class="filter-tab" data-filter="free">무료 공개</button>
-          <button type="button" class="filter-tab" data-filter="member">🔒 멤버십 전용</button>
+        <div class="filter-tabs" id="categoryTabs" role="tablist" aria-label="카테고리 필터">
+          <button type="button" class="filter-tab active" data-category="all">전체</button>
+          <button type="button" class="filter-tab" data-category="ai-basics">AI 입문</button>
+          <button type="button" class="filter-tab" data-category="web-writing">웹 제작·글쓰기</button>
+          <button type="button" class="filter-tab" data-category="seo-data">검색·데이터</button>
+          <button type="button" class="filter-tab" data-category="automation">자동화·품질</button>
+          <button type="button" class="filter-tab" data-category="monetization">수익화·확장</button>
+          <button type="button" class="filter-tab" data-category="tool-guide">도구 설명서</button>
         </div>
-        <input type="search" id="tipSearch" class="board-search" placeholder="제목·요약 검색" aria-label="꿀팁 검색">
+        <div class="board-subbar">
+          <div class="tier-tabs" id="tierTabs" role="tablist" aria-label="열람 등급 필터">
+            <button type="button" class="tier-tab active" data-tier="all">전체 등급</button>
+            <button type="button" class="tier-tab" data-tier="free">무료</button>
+            <button type="button" class="tier-tab" data-tier="bronze">Bronze</button>
+            <button type="button" class="tier-tab" data-tier="silver">Silver</button>
+            <button type="button" class="tier-tab" data-tier="gold">Gold</button>
+          </div>
+          <div class="board-controls">
+            <select id="skillFilter" class="board-select" aria-label="난이도 필터">
+              <option value="all">난이도: 전체</option>
+              <option value="starter">아주 초보자</option>
+              <option value="beginner">초보</option>
+              <option value="intermediate">중수</option>
+              <option value="advanced">고수</option>
+            </select>
+            <input type="search" id="tipSearch" class="board-search" placeholder="제목·요약 검색" aria-label="꿀팁 검색">
+          </div>
+        </div>
       </div>
       <div class="tip-list" id="tipList"></div>
     </section>
@@ -203,21 +241,44 @@
         </div>
         <div class="form-row-2">
           <div class="form-field">
-            <label for="tipCategoryInput">카테고리</label>
+            <label for="tipCategoryInput">카테고리 (시리즈)</label>
             <select id="tipCategoryInput">
-              <option value="활용팁">활용팁</option>
-              <option value="프롬프트">프롬프트</option>
-              <option value="자동화">자동화</option>
-              <option value="수익화">수익화</option>
-              <option value="공지">공지</option>
+              <option value="ai-basics">AI 입문</option>
+              <option value="web-writing">웹 제작·글쓰기</option>
+              <option value="seo-data">검색·데이터</option>
+              <option value="automation">자동화·품질</option>
+              <option value="monetization">수익화·확장</option>
+              <option value="tool-guide">도구 설명서</option>
+              <option value="notice">공지 (상단 고정용)</option>
             </select>
           </div>
           <div class="form-field">
-            <label for="tipAccessInput">열람 권한</label>
+            <label for="tipAccessInput">열람 등급</label>
             <select id="tipAccessInput">
-              <option value="member">🔒 유료 멤버십 전용</option>
               <option value="free">무료 공개 (누구나 열람)</option>
+              <option value="bronze">🥉 Bronze (5,990원+)</option>
+              <option value="silver">🥈 Silver (12,000원+)</option>
+              <option value="gold">🥇 Gold (30,000원+)</option>
             </select>
+          </div>
+        </div>
+        <div class="form-row-3">
+          <div class="form-field">
+            <label for="tipSkillInput">난이도</label>
+            <select id="tipSkillInput">
+              <option value="starter">아주 초보자</option>
+              <option value="beginner">초보</option>
+              <option value="intermediate">중수</option>
+              <option value="advanced">고수</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="tipSeriesOrderInput">시리즈 순번</label>
+            <input type="number" id="tipSeriesOrderInput" min="0" max="9999" value="0" placeholder="예: 1, 2, 3">
+          </div>
+          <div class="form-field">
+            <label for="tipSlugInput">슬러그 (선택)</label>
+            <input type="text" id="tipSlugInput" maxlength="80" placeholder="예: gsc-ga4-keywords">
           </div>
         </div>
         <div class="form-field">
@@ -225,8 +286,12 @@
           <input type="text" id="tipSummaryInput" maxlength="240" placeholder="글을 누르기 전에 무엇을 얻을 수 있는지 한 줄로 적어요.">
         </div>
         <div class="form-field">
-          <label for="tipContentInput">본문 (소제목은 ##, 코드는 ``` 로 적을 수 있어요)</label>
-          <textarea id="tipContentInput" rows="10" required placeholder="꿀팁 본문을 입력하세요."></textarea>
+          <label for="tipTeaserInput">상단 공개 티저 (선택 · 잠금 글에서도 비회원·검색봇에 공개돼요)</label>
+          <textarea id="tipTeaserInput" rows="4" placeholder="왜·언제·주기, 준비물, A vs B 비교 등 잠금 전에 보여줄 티저 마크다운을 입력하세요."></textarea>
+        </div>
+        <div class="form-field">
+          <label for="tipContentInput">핵심 본문 (유료 등급 글에서는 권한자에게만 전송돼요)</label>
+          <textarea id="tipContentInput" rows="10" required placeholder="소제목(##), 표(| a | b |), 코드·프롬프트(```text)를 입력할 수 있어요."></textarea>
         </div>
         <label style="display:inline-flex; align-items:center; gap:8px; font-size:14px; font-weight:650; margin-bottom:16px;">
           <input type="checkbox" id="tipPinnedInput"> 게시판 맨 위에 고정
@@ -254,7 +319,7 @@
     </div>
   </footer>
 
-  <script src="site-auth.js?v=20261201-2"></script>
-  <script src="tips.js?v=20261201-2"></script>
+  <script src="site-auth.js?v=20261201-16"></script>
+  <script src="tips.js?v=20261201-16"></script>
 </body>
 </html>

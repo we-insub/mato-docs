@@ -1,68 +1,154 @@
 // Mato 꿀팁 게시판 로직 (목록 조회 · 멤버십 잠금 · 관리자 글쓰기 · 멤버십 실시간 업데이트)
 
 (function () {
-  const DEMO_TIPS_KEY = "mato_demo_tips_v2";
+  const DEMO_TIPS_KEY = "mato_demo_tips_v3";
   const DEMO_ROSTER_KEY = "mato_demo_roster_v1";
+
+  const TIER_RANK = { free: 0, bronze: 1, silver: 2, gold: 3 };
+  const TIER_META = {
+    free: { label: "무료", badge: "무료 공개", cls: "tier-free" },
+    bronze: { label: "Bronze", badge: "🥉 Bronze 전용", cls: "tier-bronze" },
+    silver: { label: "Silver", badge: "🥈 Silver 전용", cls: "tier-silver" },
+    gold: { label: "Gold", badge: "🥇 Gold 전용", cls: "tier-gold" },
+  };
+  const CATEGORY_META = {
+    "ai-basics": "AI 입문",
+    "web-writing": "웹 제작·글쓰기",
+    "seo-data": "검색·데이터",
+    "automation": "자동화·품질",
+    "monetization": "수익화·확장",
+    "tool-guide": "도구 설명서",
+    "notice": "공지",
+  };
+  const LEGACY_CATEGORY_MAP = {
+    "공지": "notice",
+    "활용팁": "ai-basics",
+    "프롬프트": "ai-basics",
+    "자동화": "automation",
+    "수익화": "monetization",
+  };
+  const SKILL_META = {
+    starter: "아주 초보자",
+    beginner: "초보",
+    intermediate: "중수",
+    advanced: "고수",
+  };
+
+  function normalizeTier(raw, membersOnly) {
+    const clean = String(raw || "").trim().toLowerCase();
+    if (clean in TIER_RANK) return clean;
+    return membersOnly === false ? "free" : "bronze";
+  }
+
+  function normalizeCategory(raw) {
+    const clean = String(raw || "").trim();
+    const mapped = LEGACY_CATEGORY_MAP[clean] || clean.toLowerCase();
+    return mapped in CATEGORY_META ? mapped : "ai-basics";
+  }
+
+  function normalizeSkill(raw) {
+    const clean = String(raw || "").trim().toLowerCase();
+    return clean in SKILL_META ? clean : "beginner";
+  }
+
+  function getCategoryLabel(cat) {
+    return CATEGORY_META[normalizeCategory(cat)] || "AI 입문";
+  }
+
+  function getTierMeta(tier, membersOnly) {
+    return TIER_META[normalizeTier(tier, membersOnly)] || TIER_META.bronze;
+  }
+
+  function getSkillLabel(skill) {
+    return SKILL_META[normalizeSkill(skill)] || "초보";
+  }
 
   const INITIAL_DEMO_TIPS = [
     {
       id: 1,
-      title: "[공지] Mato 꿀팁 게시판 이용 안내 — 사용법·프롬프트 무료 공개",
-      summary: "Mato 프로그램 활용법과 프롬프트는 모두 무료로 공개해요. 멤버십 전용 공간에는 웹 운영·애드센스 수익화 실전 노하우가 올라가요.",
-      category: "공지",
+      slug: "board-guide",
+      title: "[공지] Mato 꿀팁 게시판 이용 안내 — AI 입문·도구 설명서 무료 공개",
+      summary: "AI 입문, 웹 제작 가이드, 도구 사용설명서는 모두 무료예요. Bronze·Silver·Gold 글에는 실전 검색 설계와 자동화 노하우가 올라가요.",
+      category: "notice",
+      skill_level: "starter",
+      access_tier: "free",
+      series_order: 0,
       members_only: false,
       pinned: true,
       author_name: "마토",
       views: 128,
       created_at: "2026-11-30T05:00:00Z",
+      public_teaser: "",
       content:
-        "## 프로그램 사용법과 프롬프트는 누구나 무료로\n\nMato 설치, 병렬 자료조사, 탭 진단 같은 프로그램 사용법과 프롬프트는 무료·유료 구분 없이 누구나 자유롭게 볼 수 있어요.\n\n## 🔒 멤버십 전용 공간은 수익화 노하우로\n- 애드센스 웹 운영, 검색 유입, 실전 수익화 전략은 **🔒 멤버십 전용**으로 올라가요.\n- Chrome의 Mato 확장에서 **내 멤버십 확인**을 마친 Google 계정으로 로그인하면 별도 절차 없이 바로 열람할 수 있어요."
+        "## AI 입문과 도구 사용설명서는 누구나 무료로\n\n프롬프트 기초, AI Agent 종류, 구글 서치콘솔·애널리틱스 연결 방법은 무료·유료 구분 없이 누구나 자유롭게 볼 수 있어요.\n\n## 등급별 실전 꿀팁 안내\n- **Bronze (5,990원+)**: 단일 사이트 한국어 교정, AI 개요 인용 설계, 제목·설명 개선\n- **Silver (12,000원+)**: 키워드 순위 자동 리포트, 2페이지 글 보강, 검색봇·캐시 점검\n- **Gold (30,000원+)**: 여러 사이트 중복 스팸 차단, 제휴 자동화, 유료 멤버십 구축 기록"
     },
     {
       id: 2,
-      title: "사이드 패널로 띄워 두고 AI와 같은 화면 보며 작업하는 법",
-      summary: "팝업이 닫히거나 버튼이 회색으로 비활성화될 때 사이드 패널로 고정해서 쓰는 실전 팁이에요.",
-      category: "활용팁",
+      slug: "prompt-basics",
+      title: "프롬프트란 무엇인가요? AI에게 원하는 답을 얻는 4가지 기본 원칙",
+      summary: "AI에게 처음 질문할 때 막막하다면 역할·배경·출력 형식·금지 사항 4칸만 채워 보세요.",
+      category: "ai-basics",
+      skill_level: "starter",
+      access_tier: "free",
+      series_order: 1,
       members_only: false,
       pinned: false,
       author_name: "마토",
       views: 84,
       created_at: "2026-11-30T04:30:00Z",
+      public_teaser: "",
       content:
-        "## 왜 사이드 패널이 편한가요?\n\n일반 웹페이지(https://...)를 열어 둔 상태에서 단축키(Windows `Alt + Shift + M` / macOS `Option + Shift + M`)를 누르고 오른쪽 위 **사이드 패널**을 누르면 왼쪽엔 웹페이지, 오른쪽엔 Mato가 나란히 붙어요.\n\n- 탭을 옮겨 다녀도 Mato 화면이 닫히지 않아요.\n- 본문 읽기·화면 캡처·탭 진단 버튼이 계속 활성화 상태로 유지돼요."
+        "## 프롬프트는 AI에게 건네는 작업 지시서예요\n\n사람에게 일을 부탁할 때도 '무엇을, 왜, 어떤 형식으로, 언제까지' 알려주듯 AI에게도 4가지를 함께 적어 주면 답변이 훨씬 정확해져요.\n\n```text\n[역할] 너는 한국어 웹 에디터야.\n[배경] 처음 방문한 초보자가 읽을 안내 문구를 다듬고 있어.\n[형식] 3줄 요약 + 표 1개로 정리해 줘.\n[금지] 과장된 홍보 말투는 빼 줘.\n```"
     },
     {
       id: 3,
-      title: "병렬 탭으로 쇼핑몰·공공데이터 한 번에 조사하는 프롬프트",
-      summary: "Mato 병렬 실행으로 여러 페이지를 동시에 열어 가격·조건을 비교표로 정리하는 무료 프롬프트예요.",
-      category: "프롬프트",
-      members_only: false,
+      slug: "aeo-geo-body-design",
+      title: "구글 AI 개요·네이버 AI 브리핑에 인용되는 본문 설계법",
+      summary: "검색 화면 맨 위 AI 요약 박스에 내 글의 핵심 문장이 먼저 인용되도록 문단 구조와 제외 태그를 잡는 법이에요.",
+      category: "seo-data",
+      skill_level: "beginner",
+      access_tier: "bronze",
+      series_order: 3,
+      members_only: true,
       pinned: false,
       author_name: "마토",
       views: 63,
       created_at: "2026-11-30T04:00:00Z",
+      public_teaser:
+        "## 왜 AI 요약 인용 구조가 필요할까요?\n\n검색 첫 화면 상단에 AI 요약 박스가 뜨면 방문자가 아래 링크까지 내려오지 않는 경우가 늘고 있어요. 핵심 정의 문장을 첫 문단에 배치하면 내 출처 링크가 함께 노출될 가능성이 높아져요.",
       content:
-        "## 병렬 조사 시 PC 멈춤 없이 빠르게 돌리는 기준\n\n일반 계정은 최대 3개, 유료 멤버십은 최대 10개까지 병렬 실행할 수 있어요. RAM 16GB 환경에서는 **3~5개씩 묶어 실행**하는 게 가장 쾌적해요.\n\n```text\n마토 MCP로 아래 URL 10개를 한 번에 3개씩만 병렬로 열어서\n가격·배송비·품절 여부를 표로 정리해 줘.\n조사가 끝나면 네가 연 탭은 자동으로 닫아 줘.\n```\n\n## 함께 켜 두면 좋은 설정\n- Mato 추가 도구 권한에서 **조사 완료 시 AI가 연 탭 닫기**를 켜 두세요.\n- 로그인이 필요한 페이지는 미리 Chrome에 로그인해 두면 쿠키가 그대로 유지돼요."
+        "## 실전 복붙 프롬프트\n\n```text\n현재 페이지의 첫 문단을 2문장 결론 요약으로 정리하고,\n공지·배너 영역에는 data-nosnippet 속성을 적용해 줘.\n```"
     },
     {
       id: 4,
-      title: "콘솔·네트워크 탭 진단으로 프론트엔드 버그 1분 만에 잡기",
-      summary: "탭 진단 켜기 후 AI가 실패한 API 응답과 콘솔 에러를 직접 읽고 코드까지 수정하게 하는 흐름이에요.",
-      category: "자동화",
-      members_only: false,
+      slug: "gsc-ga4-keywords",
+      title: "AI Agent로 구글 서치콘솔·애널리틱스 키워드 순위 한 번에 뽑기",
+      summary: "사이트마다 서치콘솔과 애널리틱스를 따로 열지 않고, 구글 1~2페이지 경계 키워드를 한 번에 모아 정리해요.",
+      category: "seo-data",
+      skill_level: "intermediate",
+      access_tier: "silver",
+      series_order: 4,
+      members_only: true,
       pinned: false,
       author_name: "마토",
       views: 49,
       created_at: "2026-11-30T03:00:00Z",
+      public_teaser:
+        "## 왜 해야 하나요?\n\n구글 서치콘솔은 검색 유입을, 구글 애널리틱스는 유입 후 행동을 보는 곳이에요. 여러 사이트를 AI Agent로 한 프로젝트에 모으면 4~20위에 머문 기회 키워드를 빠르게 추릴 수 있어요.",
       content:
-        "## 개발자 도구를 직접 복사해 붙여넣지 마세요\n\n1. 문제가 나는 페이지에서 Mato **탭 진단 켜기**를 눌러요.\n2. AI 앱(Codex / Claude Code)에 아래처럼 지시해요.\n\n```text\n지금 열린 탭에서 버튼 클릭 후 발생하는 콘솔 에러랑\n실패한 네트워크 응답(4xx/5xx)을 Mato로 확인하고 원인 파일 수정해 줘.\n```\n\nAI가 실제 응답 JSON과 스택 트레이스를 직접 읽고 바로 수정해 줘요."
+        "## Step 1 · 점검 스크립트 생성 프롬프트\n\n```text\n내 작업 폴더에 서치콘솔과 애널리틱스 데이터를 모아\n4~20위 키워드를 CSV로 정리하는 Python 스크립트를 만들어 줘.\n```"
     }
   ];
 
   let allTips = [];
-  let currentFilter = "all";
+  let currentCategory = "all";
+  let currentTier = "all";
+  let currentSkill = "all";
   let currentSearch = "";
-  let currentDetailId = null;
+  let currentDetailId = (() => {
+    const n = Number(new URLSearchParams(location.search).get("tip"));
+    return Number.isInteger(n) && n > 0 ? n : null;
+  })();
   let adminStatsCache = null;
   let selectedStatsDay = "";
   let currentAccountFilter = "all";
@@ -207,33 +293,83 @@
       .replace(/"/g, "&quot;");
   }
 
+  function safeUrl(raw) {
+    const trimmed = String(raw || "").trim();
+    if (/^(https?:\/\/|\/|\.\/|#)/i.test(trimmed)) return trimmed;
+    return "";
+  }
+
   function renderMarkdown(md) {
     const lines = String(md || "").replace(/\r\n/g, "\n").split("\n");
     let html = "";
     let inCode = false;
     let codeBuf = [];
-    let inList = false;
+    let listType = "";
+    let tableRows = [];
 
     const flushList = () => {
-      if (inList) {
-        html += "</ul>";
-        inList = false;
+      if (listType) {
+        html += `</${listType}>`;
+        listType = "";
       }
     };
 
-    const inline = (t) =>
-      escapeHtml(t)
-        .replace(/`([^`]+)`/g, "<code>$1</code>")
-        .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+    const inline = (t) => {
+      let s = escapeHtml(t);
+      s = s.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, (_, alt, url) => {
+        const clean = safeUrl(url);
+        if (!clean) return escapeHtml(alt);
+        return `<img class="tip-md-img" src="${escapeHtml(clean)}" alt="${alt}" loading="lazy">`;
+      });
+      s = s.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, label, url) => {
+        const clean = safeUrl(url);
+        if (!clean) return label;
+        const external = /^https?:\/\//i.test(clean) && !clean.startsWith("https://matomcp.com");
+        return `<a href="${escapeHtml(clean)}"${external ? ' target="_blank" rel="noopener noreferrer"' : ""}>${label}</a>`;
+      });
+      s = s.replace(/`([^`]+)`/g, "<code>$1</code>");
+      s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+      return s;
+    };
+
+    const parseCells = (line) =>
+      line
+        .trim()
+        .replace(/^\|/, "")
+        .replace(/\|$/, "")
+        .split("|")
+        .map((c) => c.trim());
+
+    const isDividerRow = (cells) =>
+      cells.length > 0 && cells.every((c) => /^:?-{3,}:?$/.test(c));
+
+    const flushTable = () => {
+      if (!tableRows.length) return;
+      const head = parseCells(tableRows[0]);
+      const hasDivider = tableRows.length > 1 && isDividerRow(parseCells(tableRows[1]));
+      const bodyStart = hasDivider ? 2 : 1;
+      html += `<div class="tip-table-wrap"><table><thead><tr>${head
+        .map((c) => `<th>${inline(c)}</th>`)
+        .join("")}</tr></thead><tbody>`;
+      for (let i = bodyStart; i < tableRows.length; i++) {
+        const cells = parseCells(tableRows[i]);
+        html += `<tr>${cells.map((c) => `<td>${inline(c)}</td>`).join("")}</tr>`;
+      }
+      html += `</tbody></table></div>`;
+      tableRows = [];
+    };
 
     for (const line of lines) {
-      if (line.trim().startsWith("```")) {
+      const trimmed = line.trim();
+      if (trimmed.startsWith("```")) {
         flushList();
+        flushTable();
         if (!inCode) {
           inCode = true;
           codeBuf = [];
         } else {
-          html += `<pre><code>${escapeHtml(codeBuf.join("\n"))}</code></pre>`;
+          const rawCode = codeBuf.join("\n");
+          html += `<div class="code-block-wrap"><button type="button" class="code-copy-btn">복사</button><pre><code>${escapeHtml(rawCode)}</code></pre></div>`;
           inCode = false;
         }
         continue;
@@ -242,23 +378,371 @@
         codeBuf.push(line);
         continue;
       }
-      if (line.startsWith("## ")) {
+      if (/^\|.+\|$/.test(trimmed)) {
         flushList();
-        html += `<h3>${inline(line.slice(3))}</h3>`;
-      } else if (line.startsWith("- ")) {
-        if (!inList) {
+        tableRows.push(trimmed);
+        continue;
+      }
+      flushTable();
+
+      if (trimmed.startsWith("### ")) {
+        flushList();
+        html += `<h4>${inline(trimmed.slice(4))}</h4>`;
+      } else if (trimmed.startsWith("## ")) {
+        flushList();
+        html += `<h3>${inline(trimmed.slice(3))}</h3>`;
+      } else if (trimmed.startsWith("> ")) {
+        flushList();
+        html += `<blockquote>${inline(trimmed.slice(2))}</blockquote>`;
+      } else if (trimmed.startsWith("- ")) {
+        if (listType && listType !== "ul") flushList();
+        if (!listType) {
           html += "<ul>";
-          inList = true;
+          listType = "ul";
         }
-        html += `<li>${inline(line.slice(2))}</li>`;
-      } else if (line.trim() === "") {
+        html += `<li>${inline(trimmed.slice(2))}</li>`;
+      } else if (/^\d+\.\s+/.test(trimmed)) {
+        if (listType && listType !== "ol") flushList();
+        if (!listType) {
+          html += "<ol>";
+          listType = "ol";
+        }
+        html += `<li>${inline(trimmed.replace(/^\d+\.\s+/, ""))}</li>`;
+      } else if (trimmed === "---") {
+        flushList();
+        html += "<hr>";
+      } else if (trimmed === "") {
         flushList();
       } else {
         flushList();
-        html += `<p>${inline(line)}</p>`;
+        html += `<p>${inline(trimmed)}</p>`;
       }
     }
     flushList();
+    flushTable();
+    return html;
+  }
+
+  function bindCopyButtons(container) {
+    container.querySelectorAll(".code-copy-btn, .copy-btn").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const targetId = btn.getAttribute("data-copy-target");
+        const pre = targetId ? document.getElementById(targetId) : btn.parentElement?.querySelector("code");
+        const code = pre?.textContent || "";
+        if (!code) return;
+        try {
+          await navigator.clipboard.writeText(code);
+          const prev = btn.textContent;
+          btn.textContent = "복사됨 ✓";
+          btn.classList.add("copied");
+          setTimeout(() => {
+            btn.textContent = prev;
+            btn.classList.remove("copied");
+          }, 1600);
+        } catch {
+          btn.textContent = "복사 실패";
+        }
+      });
+    });
+  }
+
+  function parseTipV1(raw) {
+    if (!raw || typeof raw !== "string") return null;
+    const trimmed = raw.trim();
+    if (!trimmed.startsWith("{")) return null;
+    try {
+      const parsed = JSON.parse(trimmed);
+      if (parsed && parsed.template === "tip-v1") return parsed;
+    } catch {}
+    return null;
+  }
+
+  function inlineRich(t) {
+    let s = escapeHtml(t);
+    s = s.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, label, url) => {
+      const clean = safeUrl(url);
+      if (!clean) return label;
+      const external = /^https?:\/\//i.test(clean) && !clean.startsWith("https://matomcp.com");
+      return `<a href="${escapeHtml(clean)}"${external ? ' target="_blank" rel="noopener noreferrer"' : ""}>${label}</a>`;
+    });
+    s = s.replace(/`([^`]+)`/g, "<code>$1</code>");
+    s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+    return s;
+  }
+
+  function renderRichTable(tbl) {
+    if (!tbl || !Array.isArray(tbl.headers) || !Array.isArray(tbl.rows)) return "";
+    return `
+      <div class="tip-table-wrap">
+        <table>
+          <thead><tr>${tbl.headers.map((h) => `<th>${inlineRich(h)}</th>`).join("")}</tr></thead>
+          <tbody>
+            ${tbl.rows.map((row) => `<tr>${row.map((cell) => `<td>${inlineRich(cell)}</td>`).join("")}</tr>`).join("")}
+          </tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  function buildPentagonBlock(p) {
+    if (!p || !Array.isArray(p.axes) || p.axes.length !== 5) return "";
+    const point = (index, radius) => {
+      const angle = (Math.PI * 2 * index) / 5;
+      return [120 + radius * Math.sin(angle), 106 - radius * Math.cos(angle)];
+    };
+    const polyPts = (radii) =>
+      radii.map((r, i) => point(i, r).map((v) => v.toFixed(1)).join(",")).join(" ");
+
+    let svg = "";
+    [23, 46, 69].forEach((r) => {
+      svg += `<polygon class="pentagon-grid" points="${polyPts([r, r, r, r, r])}" />`;
+    });
+    for (let i = 0; i < 5; i++) {
+      const [x, y] = point(i, 69);
+      svg += `<line class="pentagon-spoke" x1="120" y1="106" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" />`;
+    }
+    const radii = p.axes.map((a) => 23 * Math.min(3, Math.max(1, Number(a.level || 1))));
+    svg += `<polygon class="pentagon-shape" points="${polyPts(radii)}" />`;
+    radii.forEach((r, i) => {
+      const [x, y] = point(i, r);
+      svg += `<circle class="pentagon-dot" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.4" />`;
+    });
+
+    const labelsHtml = p.axes
+      .map(
+        (a, i) => `
+      <div class="axis-item pos-${i}">
+        <dt class="axis-c${i}">${escapeHtml(a.key)}</dt>
+        <dd>${Number(a.level || 1)}단계 · ${escapeHtml(a.levelLabel || "")}</dd>
+      </div>`,
+      )
+      .join("");
+
+    const reasonsHtml = p.axes
+      .map(
+        (a, i) => `
+      <div>
+        <dt class="axis-c${i}">${escapeHtml(a.key)} (${escapeHtml(a.levelLabel || "")})</dt>
+        <dd>${inlineRich(a.reason || "")}</dd>
+      </div>`,
+      )
+      .join("");
+
+    const prep = p.prep || {};
+    const prepListHtml = Array.isArray(prep.items)
+      ? `<ul class="prep-list">${prep.items.map((it) => `<li>${inlineRich(it)}</li>`).join("")}</ul>`
+      : "";
+    const costHtml = prep.costNote
+      ? `<p style="margin:10px 0 0; font-size:13.5px; color:var(--ink-soft);"><strong>비용 안내</strong> · ${inlineRich(prep.costNote)}</p>`
+      : "";
+
+    let beginnerHtml = "";
+    if (p.beginnerGuide) {
+      const bg = p.beginnerGuide;
+      const step0Html = bg.step0
+        ? `
+        <h4>${escapeHtml(bg.step0.heading || "Step 0 · 사전 준비 도우미")}</h4>
+        ${bg.step0.desc ? `<p style="margin:0 0 8px; color:var(--ink-soft);">${inlineRich(bg.step0.desc)}</p>` : ""}
+        <div class="prompt-card" style="margin-top:8px;">
+          <div class="prompt-card-head">
+            <span class="prompt-title">${escapeHtml(bg.step0.title || "Step 0 프롬프트")}</span>
+            <button type="button" class="copy-btn" data-copy-target="promptStep0_${Number(p._id || 0)}">복사</button>
+          </div>
+          <pre class="prompt-pre" id="promptStep0_${Number(p._id || 0)}">${escapeHtml(bg.step0.prompt || "")}</pre>
+        </div>`
+        : "";
+      beginnerHtml = `
+        <details class="beginner-prep">
+          <summary>${escapeHtml(bg.summary || "처음 해보는 분을 위한 용어 쉬운 설명 보기")}</summary>
+          <div class="beginner-prep-body">
+            ${bg.intro ? `<p style="margin:0 0 10px; color:var(--ink-soft);">${inlineRich(bg.intro)}</p>` : ""}
+            ${renderRichTable(bg.glossaryTable)}
+            ${step0Html}
+            ${bg.securityNote ? `<p class="beginner-note">${inlineRich(bg.securityNote)}</p>` : ""}
+          </div>
+        </details>
+      `;
+    }
+
+    return `
+      <section class="pentagon-card">
+        <div class="pentagon-head">
+          <strong class="pentagon-title">${escapeHtml(p.title || "이 꿀팁의 난이도와 기대 효과 한눈에 보기")}</strong>
+          ${p.subtitle ? `<p class="pentagon-sub">${inlineRich(p.subtitle)}</p>` : ""}
+          ${p.example ? `<p class="pentagon-example">${inlineRich(p.example)}</p>` : ""}
+        </div>
+        <div class="pentagon-visual">
+          <svg viewBox="46 28 148 142" aria-hidden="true" focusable="false">${svg}</svg>
+          <dl class="pentagon-labels">${labelsHtml}</dl>
+        </div>
+        <dl class="pentagon-reasons">${reasonsHtml}</dl>
+        ${prepListHtml ? `<div class="prep-box"><strong>${escapeHtml(prep.title || "시작 전 준비물")}</strong>${prepListHtml}${costHtml}</div>` : ""}
+        ${beginnerHtml}
+      </section>
+    `;
+  }
+
+  function renderTipV1Teaser(data, tipId) {
+    let html = "";
+    if (data.disclaimer) {
+      html += `<p class="tip-disclaimer-inline">${inlineRich(data.disclaimer)}</p>`;
+    }
+    if (Array.isArray(data.whyCards) && data.whyCards.length) {
+      html += `<section class="why-grid" aria-label="작업 이유와 권장 주기">${data.whyCards
+        .map(
+          (c) => `
+        <div class="why-card">
+          <span class="why-label">${escapeHtml(c.label || "")}</span>
+          <h4>${escapeHtml(c.title || "")}</h4>
+          <p>${inlineRich(c.desc || "")}</p>
+        </div>`,
+        )
+        .join("")}</section>`;
+    }
+    if (data.pentagon) {
+      html += buildPentagonBlock({ ...data.pentagon, _id: tipId });
+    }
+    if (data.agentBox) {
+      const ab = data.agentBox;
+      html += `
+        <section class="agent-box">
+          <h3>${escapeHtml(ab.title || "AI Agent 실행 기본 안내와 추천 모델")}</h3>
+          ${ab.desc ? `<p style="margin:0 0 12px; color:var(--ink-soft); font-size:14.5px;">${inlineRich(ab.desc)}</p>` : ""}
+          ${renderRichTable(ab.table)}
+          ${ab.notice ? `<div class="model-notice">${inlineRich(ab.notice)}</div>` : ""}
+        </section>
+      `;
+    }
+    if (data.abCompare) {
+      const c = data.abCompare;
+      const renderSide = (side, cls, defaultBadge) => {
+        if (!side) return "";
+        const imgSrc = safeUrl(side.image);
+        return `
+          <div class="ab-card ${cls}">
+            <span class="ab-badge">${escapeHtml(side.badge || defaultBadge)}</span>
+            <h4>${escapeHtml(side.title || "")}</h4>
+            <figure class="ab-figure">
+              ${imgSrc ? `<img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(side.alt || side.title || "")}" loading="lazy">` : ""}
+            </figure>
+            <ul>${(side.bullets || []).map((b) => `<li>${inlineRich(b)}</li>`).join("")}</ul>
+          </div>
+        `;
+      };
+      html += `
+        <section class="tip-detail-section">
+          <h3 class="sec-title">${escapeHtml(c.heading || "A vs B — 적용 전과 후가 어떻게 달라지나요?")}</h3>
+          <div class="ab-grid">
+            ${renderSide(c.before, "before", "A · 기존 방식")}
+            ${renderSide(c.after, "after", "B · 권장 방식")}
+          </div>
+        </section>
+      `;
+    }
+    if (data.visualFlow) {
+      const vf = data.visualFlow;
+      const vfImg = safeUrl(vf.image);
+      const itemsHtml = Array.isArray(vf.items) && vf.items.length
+        ? `<div class="visual-flow-items">${vf.items
+            .map((it) => `<div class="vf-item"><strong>${escapeHtml(it.title || "")}</strong><p>${inlineRich(it.desc || "")}</p></div>`)
+            .join("")}</div>`
+        : "";
+      const capturesHtml = Array.isArray(vf.captures) && vf.captures.length
+        ? `<div class="capture-grid">${vf.captures
+            .map((cap) => {
+              const src = safeUrl(cap.image);
+              if (!src) return "";
+              return `<figure class="capture-figure"><img src="${escapeHtml(src)}" alt="${escapeHtml(cap.caption || "")}" loading="lazy"><figcaption>${inlineRich(cap.caption || "")}</figcaption></figure>`;
+            })
+            .join("")}</div>`
+        : "";
+      html += `
+        <section class="visual-flow-card">
+          <h3>${escapeHtml(vf.heading || "")}</h3>
+          ${vf.desc ? `<p class="muted" style="margin:0 0 8px;">${inlineRich(vf.desc)}</p>` : ""}
+          ${vfImg ? `<figure class="visual-flow-figure"><img src="${escapeHtml(vfImg)}" alt="${escapeHtml(vf.alt || vf.heading || "")}" loading="lazy"></figure>` : ""}
+          ${itemsHtml}
+          ${capturesHtml}
+        </section>
+      `;
+    }
+    if (data.criteriaSection) {
+      const cs = data.criteriaSection;
+      const flowHtml = Array.isArray(cs.flowSteps) && cs.flowSteps.length
+        ? `<div class="flow-row">${cs.flowSteps
+            .map(
+              (st, idx) =>
+                `${idx > 0 ? `<div class="flow-arrow">→</div>` : ""}<div class="flow-step"><span class="step-num">${idx + 1}</span><strong>${escapeHtml(st.title || "")}</strong><p>${inlineRich(st.desc || "")}</p></div>`,
+            )
+            .join("")}</div>`
+        : "";
+      html += `
+        <section class="tip-detail-section">
+          <h3 class="sec-title">${escapeHtml(cs.heading || "핵심 비교표와 작업 흐름")}</h3>
+          ${cs.desc ? `<p class="muted" style="margin:0 0 10px;">${inlineRich(cs.desc)}</p>` : ""}
+          ${renderRichTable(cs.table)}
+          ${Array.isArray(cs.extraTables) ? cs.extraTables.map((t) => `${t.title ? `<h4 style="margin:18px 0 8px; font-size:15.5px;">${escapeHtml(t.title)}</h4>` : ""}${renderRichTable(t)}`).join("") : ""}
+          ${flowHtml}
+        </section>
+      `;
+    }
+    return html;
+  }
+
+  function renderTipV1Body(data, tipId) {
+    let html = `<section class="tip-detail-section">`;
+    html += `<h3 class="sec-title">${escapeHtml(data.heading || "나노 단위 복붙 프롬프트 (순서대로 실행하세요)")}</h3>`;
+    if (data.intro) html += `<p class="muted" style="margin:0 0 12px;">${inlineRich(data.intro)}</p>`;
+    if (data.execGuide) {
+      html += `<div class="callout" style="margin:12px 0 14px;">${inlineRich(data.execGuide)}</div>`;
+    }
+    if (Array.isArray(data.steps)) {
+      data.steps.forEach((st, idx) => {
+        const pid = `promptStep_${Number(tipId || 0)}_${idx + 1}`;
+        html += `
+          <div class="prompt-card">
+            <div class="prompt-card-head">
+              <span class="prompt-title">${escapeHtml(st.title || `Step ${idx + 1}`)}</span>
+              <button type="button" class="copy-btn" data-copy-target="${pid}">복사</button>
+            </div>
+            ${st.why ? `<p class="prompt-why">${inlineRich(st.why)}</p>` : ""}
+            <pre class="prompt-pre" id="${pid}">${escapeHtml(st.prompt || "")}</pre>
+            ${st.check ? `<p class="step-check"><strong>성공 기준</strong> · ${inlineRich(st.check)}</p>` : ""}
+          </div>
+        `;
+      });
+    }
+    if (data.reuseBox) {
+      html += `<div class="callout ok" style="margin-top:16px;">${inlineRich(data.reuseBox)}</div>`;
+    }
+    if (data.nextActions) {
+      const na = data.nextActions;
+      html += `
+        <div class="prep-box" style="margin-top:14px;">
+          <strong>${escapeHtml(na.title || "다음에는 무엇을 하면 좋을까요?")}</strong>
+          ${Array.isArray(na.items) ? `<ul class="prep-list">${na.items.map((it) => `<li>${inlineRich(it)}</li>`).join("")}</ul>` : ""}
+          ${na.disclaimer ? `<p style="margin:10px 0 0; font-size:13.5px; color:var(--ink-soft);">${inlineRich(na.disclaimer)}</p>` : ""}
+        </div>
+      `;
+    }
+    if (data.fullPrompt) {
+      const fp = data.fullPrompt;
+      const fid = `promptFull_${Number(tipId || 0)}`;
+      html += `
+        <details class="full-prompt-wrap">
+          <summary>${escapeHtml(fp.summary || "전체 통합 프롬프트 보기 (참고용)")}</summary>
+          ${fp.warning ? `<div class="callout warn" style="margin-top:12px;">${inlineRich(fp.warning)}</div>` : ""}
+          <div class="prompt-card" style="margin-top:10px;">
+            <div class="prompt-card-head">
+              <span class="prompt-title">${escapeHtml(fp.title || "전체 통합 프롬프트 (참고용)")}</span>
+              <button type="button" class="copy-btn" data-copy-target="${fid}">복사</button>
+            </div>
+            <pre class="prompt-pre" id="${fid}">${escapeHtml(fp.prompt || "")}</pre>
+          </div>
+        </details>
+      `;
+    }
+    html += `</section>`;
     return html;
   }
 
@@ -327,8 +811,15 @@
     stopStatsPolling();
     adminPanel.hidden = true;
     if (v.isMember) {
+      const tm = getTierMeta(v.tier, true);
+      const accessDesc =
+        v.tier === "gold"
+          ? "무료 · Bronze · Silver · Gold 전체 꿀팁을 열람할 수 있어요."
+          : v.tier === "silver"
+            ? "무료 · Bronze · Silver 등급 꿀팁까지 열람할 수 있어요."
+            : "무료 · Bronze 등급 꿀팁을 열람할 수 있어요.";
       banner.className = "callout ok";
-      banner.innerHTML = `<span class="em-ok">유료 멤버십 인증 회원 (${escapeHtml(v.email)})</span> 모든 멤버십 전용 꿀팁을 제한 없이 열람할 수 있어요.`;
+      banner.innerHTML = `<span class="em-ok">${escapeHtml(tm.badge)} 인증 회원 (${escapeHtml(v.email)})</span> ${accessDesc}`;
     } else {
       banner.className = "callout warn";
       banner.innerHTML = `<span class="em-warn">일반 로그인 계정 (${escapeHtml(v.email)})</span> 무료 공개 글만 볼 수 있어요. 마토 유튜브 유료 멤버십 회원이라면 Chrome의 Mato 확장에서 <strong>내 멤버십 확인</strong>을 완료한 뒤 다시 로그인해 주세요.`;
@@ -340,7 +831,7 @@
     updateViewerBanner();
     const v = window.MatoAuth.getViewer();
 
-    if (useDemoStore() || v.isDemo) {
+    if (useDemoStore()) {
       allTips = loadDemoTips().sort((a, b) => Number(b.pinned) - Number(a.pinned) || b.id - a.id);
       if (v.isAdmin) {
         const r = loadDemoRoster();
@@ -357,11 +848,11 @@
     try {
       const data = await apiCall({ action: "list" });
       allTips = data.tips || [];
-      if (v.signedIn && data.viewer && !data.viewer.signedIn) {
+      if (v.signedIn && !v.isDemo && data.viewer && !data.viewer.signedIn) {
         sessionExpiredNotice = true;
         updateViewerBanner();
-      } else if (v.isAdmin && data.roster) {
-        updateRosterUi(data.roster);
+      } else if (v.isAdmin && (data.roster || v.isDemo)) {
+        updateRosterUi(data.roster || loadDemoRoster());
         if (!document.getElementById("adminStatsBox")?.hidden) {
           await loadAdminStats(true);
         }
@@ -377,32 +868,37 @@
     const box = document.getElementById("tipList");
     const q = currentSearch.trim().toLowerCase();
     const filtered = allTips.filter((t) => {
-      if (currentFilter === "free" && t.members_only) return false;
-      if (currentFilter === "member" && !t.members_only) return false;
-      if (q && !(`${t.title} ${t.summary} ${t.category}`).toLowerCase().includes(q)) return false;
+      const cat = normalizeCategory(t.category);
+      const tier = normalizeTier(t.access_tier, t.members_only);
+      const skill = normalizeSkill(t.skill_level);
+      if (currentCategory !== "all" && cat !== currentCategory) return false;
+      if (currentTier !== "all" && tier !== currentTier) return false;
+      if (currentSkill !== "all" && skill !== currentSkill) return false;
+      if (q && !(`${t.title} ${t.summary} ${getCategoryLabel(cat)} ${getSkillLabel(skill)}`).toLowerCase().includes(q)) return false;
       return true;
     });
 
     if (!filtered.length) {
-      box.innerHTML = `<div style="padding:28px; text-align:center; color:var(--ink-muted);">조건에 맞는 꿀팁 글이 아직 없어요.</div>`;
+      box.innerHTML = `<div style="padding:28px; text-align:center; color:var(--ink-muted);">선택한 카테고리·등급·난이도에 맞는 꿀팁 글이 아직 없어요.</div>`;
       return;
     }
 
-    const headRow = `<div class="tip-list-head" aria-hidden="true"><span>구분</span><span>제목</span><span>작성 · 날짜 · 조회</span></div>`;
+    const headRow = `<div class="tip-list-head" aria-hidden="true"><span>등급 · 분류</span><span>제목</span><span>작성 · 날짜 · 조회</span></div>`;
     box.innerHTML =
       headRow +
       filtered
         .map((t) => {
-        const accessPill = t.members_only
-          ? `<span class="pill accent">🔒 멤버십</span>`
-          : `<span class="pill ok">무료</span>`;
-        const pinPill = t.pinned ? `<span class="pill">고정</span>` : "";
-        return `
+          const cat = normalizeCategory(t.category);
+          const tm = getTierMeta(t.access_tier, t.members_only);
+          const skillLabel = getSkillLabel(t.skill_level);
+          const pinPill = t.pinned ? `<span class="pill">고정</span>` : "";
+          return `
           <button type="button" class="tip-row" data-tip-id="${t.id}">
             <div class="tip-badges">
+              <span class="tier-badge ${tm.cls}">${tm.label}</span>
               ${pinPill}
-              <span class="pill">${escapeHtml(t.category || "활용팁")}</span>
-              ${accessPill}
+              <span class="pill">${escapeHtml(getCategoryLabel(cat))}</span>
+              <span class="pill skill-pill">${escapeHtml(skillLabel)}</span>
             </div>
             <div>
               <div class="tip-title">${escapeHtml(t.title)}</div>
@@ -411,12 +907,71 @@
             <div class="tip-date">마토 · ${formatDate(t.created_at)} · 조회 ${Number(t.views || 0)}</div>
           </button>
         `;
-      })
-      .join("");
+        })
+        .join("");
 
     box.querySelectorAll("[data-tip-id]").forEach((row) => {
       row.addEventListener("click", () => openTipDetail(Number(row.getAttribute("data-tip-id"))));
     });
+  }
+
+  function renderSeriesBox(series, currentId, category) {
+    if (!Array.isArray(series) || series.length < 2) return "";
+    const idx = series.findIndex((s) => s.id === currentId);
+    const prev = idx > 0 ? series[idx - 1] : null;
+    const next = idx >= 0 && idx < series.length - 1 ? series[idx + 1] : null;
+    const catLabel = getCategoryLabel(category);
+
+    const rowsHtml = series
+      .map((item, i) => {
+        const tm = getTierMeta(item.access_tier, true);
+        const num = String(item.series_order > 0 ? item.series_order : i + 1).padStart(2, "0");
+        const isCurrent = item.id === currentId;
+        return `
+          <li class="series-item${isCurrent ? " current" : ""}">
+            <span class="series-num">${num}</span>
+            <span class="series-tier ${tm.cls}">${tm.label}</span>
+            ${
+              isCurrent
+                ? `<span class="series-title-current">${escapeHtml(item.title)}</span><span class="series-now">현재 글</span>`
+                : `<button type="button" class="series-link-btn" data-series-tip-id="${item.id}">${escapeHtml(item.title)}</button>`
+            }
+          </li>
+        `;
+      })
+      .join("");
+
+    const pagerHtml =
+      prev || next
+        ? `
+        <div class="series-pager">
+          ${
+            prev
+              ? `<button type="button" class="pager-btn" data-series-tip-id="${prev.id}">
+                  <span class="pager-dir">← 이전 글 (${escapeHtml(getTierMeta(prev.access_tier, true).label)})</span>
+                  <span class="pager-title">${escapeHtml(prev.title)}</span>
+                </button>`
+              : `<div></div>`
+          }
+          ${
+            next
+              ? `<button type="button" class="pager-btn next" data-series-tip-id="${next.id}">
+                  <span class="pager-dir">다음 글 (${escapeHtml(getTierMeta(next.access_tier, true).label)}) →</span>
+                  <span class="pager-title">${escapeHtml(next.title)}</span>
+                </button>`
+              : `<div></div>`
+          }
+        </div>`
+        : "";
+
+    return `
+      <div class="series-box">
+        <h3>이 시리즈 함께 보기 — ${escapeHtml(catLabel)}</h3>
+        <p class="series-sub">같은 흐름으로 이어서 보면 좋은 글이에요. 등급과 상관없이 순서대로 따라가며 실력을 넓혀 보세요.</p>
+        <ul class="series-list">${rowsHtml}</ul>
+        ${pagerHtml}
+      </div>
+    `;
   }
 
   async function openTipDetail(id) {
@@ -433,6 +988,8 @@
 
     let tip = null;
     let locked = false;
+    let requiredTier = "free";
+    let series = [];
 
     if (useDemoStore()) {
       const list = loadDemoTips();
@@ -442,17 +999,28 @@
         return;
       }
       const found = list[idx];
-      locked = Boolean(found.members_only && !v.isMember && !v.isAdmin);
+      requiredTier = normalizeTier(found.access_tier, found.members_only);
+      const reqRank = TIER_RANK[requiredTier] ?? 1;
+      const viewerRank = v.isAdmin ? 3 : (v.tierRank ?? 0);
+      locked = reqRank > viewerRank;
       if (!locked) {
         list[idx] = { ...found, views: Number(found.views || 0) + 1 };
         saveDemoTips(list);
       }
       tip = locked ? { ...found, content: "" } : list[idx];
+      const cat = normalizeCategory(found.category);
+      if (cat !== "notice") {
+        series = list
+          .filter((item) => normalizeCategory(item.category) === cat)
+          .sort((a, b) => Number(a.series_order || 0) - Number(b.series_order || 0) || a.id - b.id);
+      }
     } else {
       try {
         const res = await apiCall({ action: "read", id });
         tip = res.tip;
         locked = Boolean(res.locked);
+        requiredTier = normalizeTier(res.required_tier || tip?.access_tier, tip?.members_only);
+        series = Array.isArray(res.series) ? res.series : [];
       } catch (e) {
         contentEl.innerHTML = `<p class="em-warn">${escapeHtml(e.message)}</p>`;
         return;
@@ -460,12 +1028,16 @@
     }
 
     detailSec.dataset.currentTip = JSON.stringify(tip);
+    const cat = normalizeCategory(tip.category);
+    const tm = getTierMeta(requiredTier, tip.members_only);
+    const skillLabel = getSkillLabel(tip.skill_level);
 
     const headHtml = `
       <div class="tip-detail-head">
         <div class="tip-badges" style="margin-bottom:8px;">
-          <span class="pill">${escapeHtml(tip.category || "활용팁")}</span>
-          ${tip.members_only ? `<span class="pill accent">🔒 멤버십 전용</span>` : `<span class="pill ok">무료 공개</span>`}
+          <span class="tier-badge ${tm.cls}">${tm.label}</span>
+          <span class="pill">${escapeHtml(getCategoryLabel(cat))}</span>
+          <span class="pill skill-pill">${escapeHtml(skillLabel)}</span>
           <span class="muted" style="font-size:13px;">작성자 ${escapeHtml(tip.author_name || "마토")} · ${formatDate(tip.created_at)} · 조회 ${Number(tip.views || 0)}</span>
         </div>
         <h2 style="margin:0 0 6px; font-size:23px;">${escapeHtml(tip.title)}</h2>
@@ -473,27 +1045,80 @@
       </div>
     `;
 
+    const teaserObj = parseTipV1(tip.public_teaser);
+    const teaserHtml = teaserObj
+      ? `<div class="tip-teaser-body">${renderTipV1Teaser(teaserObj, tip.id)}</div>`
+      : tip.public_teaser
+        ? `<div class="tip-detail-body tip-teaser-body">${renderMarkdown(tip.public_teaser)}</div>`
+        : "";
+    const contentObj = parseTipV1(tip.content);
+    const contentHtml = contentObj
+      ? renderTipV1Body(contentObj, tip.id)
+      : `<div class="tip-detail-body">${renderMarkdown(tip.content)}</div>`;
+    const seriesHtml = renderSeriesBox(series, tip.id, cat);
+
     if (locked) {
+      const priceHint =
+        requiredTier === "gold"
+          ? "Gold (월 30,000원)"
+          : requiredTier === "silver"
+            ? "Silver (월 12,000원) 이상"
+            : "Bronze (월 5,990원) 이상";
       contentEl.innerHTML = `
         ${headHtml}
-        <div class="lock-box">
-          <span class="pill accent">🔒 유료 멤버십 전용 꿀팁</span>
-          <h3>마토 유튜브 유료 멤버십 회원만 볼 수 있는 글이에요</h3>
-          <p>
-            이미 멤버십 회원이라면 Mato 확장에서 <strong>내 멤버십 확인</strong>을 마친 Google 계정으로 로그인하면 본문이 바로 열려요.
-          </p>
-          <div class="btn-row" style="justify-content:center; margin-top:18px;">
-            ${!v.signedIn ? `<button type="button" class="btn btn-accent" id="lockLoginBtn">Google 로그인하고 열기</button>` : ""}
-            <a class="btn btn-outline" href="https://www.youtube.com/@Mato_coder/join" target="_blank" rel="noopener noreferrer">마토 유튜브 멤버십 보기 ↗</a>
-            <a class="btn btn-outline" href="guide.html#membership">멤버십 인증 방법</a>
+        ${teaserHtml}
+        <div class="paywall-wrap" aria-label="멤버십 전용 잠금 영역">
+          <div class="paywall-mosaic" aria-hidden="true">
+            <div class="mosaic-card">
+              <div class="mosaic-bar" style="width:45%;"></div>
+              <div class="mosaic-bar" style="width:82%;"></div>
+              <div class="mosaic-code"></div>
+            </div>
+            <div class="mosaic-card">
+              <div class="mosaic-bar" style="width:52%;"></div>
+              <div class="mosaic-code"></div>
+            </div>
+          </div>
+          <div class="paywall-card">
+            <span class="tier-badge ${tm.cls}" style="margin:0 auto 10px;">${tm.badge}</span>
+            <h3>${priceHint} 멤버십 전용 실전 본문이에요</h3>
+            <p>
+              복사해서 바로 실행하는 나노 프롬프트와 상세 코드는 ${escapeHtml(tm.label)} 등급 이상 회원에게만 열려요.
+            </p>
+            <div class="paywall-actions">
+              ${!v.signedIn ? `<button type="button" class="btn btn-accent" id="lockLoginBtn">Google 로그인하고 열기</button>` : ""}
+              <a class="btn btn-primary" href="https://www.youtube.com/@Mato_coder/join" target="_blank" rel="noopener noreferrer">등급 업그레이드 ↗</a>
+              <button type="button" class="btn btn-outline" id="lockBackBtn">목록으로</button>
+            </div>
           </div>
         </div>
+        ${seriesHtml}
       `;
       contentEl.querySelector("#lockLoginBtn")?.addEventListener("click", window.MatoAuth.openLoginModal);
+      contentEl.querySelector("#lockBackBtn")?.addEventListener("click", closeDetail);
+      bindCopyButtons(contentEl);
+      contentEl.querySelectorAll("[data-series-tip-id]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          openTipDetail(Number(btn.getAttribute("data-series-tip-id")));
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      });
       return;
     }
 
-    contentEl.innerHTML = `${headHtml}<div class="tip-detail-body">${renderMarkdown(tip.content)}</div>`;
+    contentEl.innerHTML = `
+      ${headHtml}
+      ${teaserHtml}
+      ${contentHtml}
+      ${seriesHtml}
+    `;
+    bindCopyButtons(contentEl);
+    contentEl.querySelectorAll("[data-series-tip-id]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        openTipDetail(Number(btn.getAttribute("data-series-tip-id")));
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    });
   }
 
   function closeDetail() {
@@ -507,9 +1132,15 @@
     document.getElementById("editorModalTitle").textContent = existing ? "꿀팁 수정" : "새 꿀팁 작성";
     document.getElementById("editTipId").value = existing ? String(existing.id) : "";
     document.getElementById("tipTitleInput").value = existing ? existing.title : "";
-    document.getElementById("tipCategoryInput").value = existing ? existing.category : "활용팁";
-    document.getElementById("tipAccessInput").value = existing && !existing.members_only ? "free" : "member";
+    document.getElementById("tipCategoryInput").value = existing ? normalizeCategory(existing.category) : "ai-basics";
+    document.getElementById("tipAccessInput").value = existing
+      ? normalizeTier(existing.access_tier, existing.members_only)
+      : "bronze";
+    document.getElementById("tipSkillInput").value = existing ? normalizeSkill(existing.skill_level) : "beginner";
+    document.getElementById("tipSeriesOrderInput").value = existing ? String(existing.series_order || 0) : "0";
+    document.getElementById("tipSlugInput").value = existing ? existing.slug || "" : "";
     document.getElementById("tipSummaryInput").value = existing ? existing.summary || "" : "";
+    document.getElementById("tipTeaserInput").value = existing ? existing.public_teaser || "" : "";
     document.getElementById("tipContentInput").value = existing ? existing.content || "" : "";
     document.getElementById("tipPinnedInput").checked = Boolean(existing?.pinned);
     document.getElementById("editorModal").classList.add("open");
@@ -522,23 +1153,30 @@
   async function saveTip(e) {
     e.preventDefault();
     const idRaw = document.getElementById("editTipId").value;
+    const accessTier = document.getElementById("tipAccessInput").value;
     const payload = {
       title: document.getElementById("tipTitleInput").value.trim(),
       category: document.getElementById("tipCategoryInput").value,
-      members_only: document.getElementById("tipAccessInput").value === "member",
+      access_tier: accessTier,
+      members_only: accessTier !== "free",
+      skill_level: document.getElementById("tipSkillInput").value,
+      series_order: Number(document.getElementById("tipSeriesOrderInput").value || 0),
+      slug: document.getElementById("tipSlugInput").value.trim(),
       summary: document.getElementById("tipSummaryInput").value.trim(),
+      public_teaser: document.getElementById("tipTeaserInput").value.trim(),
       content: document.getElementById("tipContentInput").value.trim(),
       pinned: document.getElementById("tipPinnedInput").checked,
     };
 
-    if (useDemoStore()) {
+    const v = window.MatoAuth.getViewer();
+    if (useDemoStore() || v.isDemo) {
       const list = loadDemoTips();
       if (idRaw) {
         const idx = list.findIndex((t) => t.id === Number(idRaw));
         if (idx >= 0) list[idx] = { ...list[idx], ...payload, updated_at: new Date().toISOString() };
       } else {
         const nextId = list.reduce((m, t) => Math.max(m, t.id), 0) + 1;
-        list.unshift({ id: nextId, ...payload, created_at: new Date().toISOString(), updated_at: new Date().toISOString() });
+        list.unshift({ id: nextId, ...payload, views: 0, author_name: "마토", created_at: new Date().toISOString(), updated_at: new Date().toISOString() });
       }
       saveDemoTips(list);
       closeEditor();
@@ -565,7 +1203,8 @@
     if (!currentDetailId) return;
     if (!confirm("이 꿀팁 글을 삭제할까요?")) return;
 
-    if (useDemoStore()) {
+    const v = window.MatoAuth.getViewer();
+    if (useDemoStore() || v.isDemo) {
       const list = loadDemoTips().filter((t) => t.id !== currentDetailId);
       saveDemoTips(list);
       closeDetail();
@@ -1098,13 +1737,27 @@
   }
 
   document.addEventListener("DOMContentLoaded", () => {
-    document.querySelectorAll(".filter-tab").forEach((tab) => {
+    document.querySelectorAll("#categoryTabs [data-category]").forEach((tab) => {
       tab.addEventListener("click", () => {
-        document.querySelectorAll(".filter-tab").forEach((t) => t.classList.remove("active"));
+        document.querySelectorAll("#categoryTabs [data-category]").forEach((t) => t.classList.remove("active"));
         tab.classList.add("active");
-        currentFilter = tab.getAttribute("data-filter");
+        currentCategory = tab.getAttribute("data-category") || "all";
         renderList();
       });
+    });
+
+    document.querySelectorAll("#tierTabs [data-tier]").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll("#tierTabs [data-tier]").forEach((t) => t.classList.remove("active"));
+        tab.classList.add("active");
+        currentTier = tab.getAttribute("data-tier") || "all";
+        renderList();
+      });
+    });
+
+    document.getElementById("skillFilter")?.addEventListener("change", (e) => {
+      currentSkill = e.target.value || "all";
+      renderList();
     });
 
     document.getElementById("tipSearch").addEventListener("input", (e) => {
@@ -1181,7 +1834,61 @@
       syncStatsPolling();
     });
 
-    window.addEventListener("mato-auth-changed", refreshList);
+    const setRoadmapFullscreen = (on) => {
+      const box = document.getElementById("adminRoadmapBox");
+      const fsBtn = document.getElementById("toggleRoadmapFsBtn");
+      const frame = document.getElementById("roadmapErdFrame");
+      if (!box) return;
+      box.classList.toggle("is-fullscreen", on);
+      document.body.style.overflow = on ? "hidden" : "";
+      if (fsBtn) fsBtn.textContent = on ? "축소 (ESC)" : "전체화면";
+      try {
+        frame?.contentWindow?.postMessage({ type: "mato-erd-fs-state", fullscreen: on }, "*");
+      } catch {}
+    };
+
+    document.getElementById("toggleRoadmapFsBtn")?.addEventListener("click", () => {
+      const box = document.getElementById("adminRoadmapBox");
+      setRoadmapFullscreen(!box?.classList.contains("is-fullscreen"));
+    });
+
+    window.addEventListener("message", (e) => {
+      if (e.data?.type === "mato-erd-toggle-fs") {
+        const box = document.getElementById("adminRoadmapBox");
+        setRoadmapFullscreen(!box?.classList.contains("is-fullscreen"));
+      }
+    });
+
+    window.addEventListener("keydown", (e) => {
+      const box = document.getElementById("adminRoadmapBox");
+      if (e.key === "Escape" && box?.classList.contains("is-fullscreen")) {
+        setRoadmapFullscreen(false);
+      }
+    });
+
+    document.getElementById("toggleRoadmapBtn")?.addEventListener("click", () => {
+      const box = document.getElementById("adminRoadmapBox");
+      const btn = document.getElementById("toggleRoadmapBtn");
+      const frame = document.getElementById("roadmapErdFrame");
+      const nextHidden = !box.hidden;
+      if (nextHidden) setRoadmapFullscreen(false);
+      box.hidden = nextHidden;
+      btn.textContent = nextHidden ? "글감 ERD 로드맵" : "로드맵 닫기";
+      if (!nextHidden && frame) {
+        if (!frame.src || frame.src === "about:blank") {
+          frame.src = "roadmap-erd.html?v=20261201-16";
+        }
+        box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    });
+
+    window.addEventListener("mato-auth-changed", () => {
+      const frame = document.getElementById("roadmapErdFrame");
+      if (frame && frame.src && frame.src !== "about:blank") {
+        frame.contentWindow?.location.reload();
+      }
+      refreshList();
+    });
     refreshList();
   });
 })();
