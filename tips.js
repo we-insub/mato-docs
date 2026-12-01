@@ -704,7 +704,7 @@
     if (data.criteriaSection) {
       const cs = data.criteriaSection;
       const flowHtml = Array.isArray(cs.flowSteps) && cs.flowSteps.length
-        ? `<div class="flow-row">${cs.flowSteps
+        ? `<div class="flow-row${cs.flowSteps.length === 4 ? " flow-row-4" : ""}">${cs.flowSteps
             .map(
               (st, idx) =>
                 `${idx > 0 ? `<div class="flow-arrow">→</div>` : ""}<div class="flow-step"><span class="step-num">${idx + 1}</span><strong>${escapeHtml(st.title || "")}</strong><p>${inlineRich(st.desc || "")}</p></div>`,

@@ -1195,6 +1195,10 @@ details.beginner-prep summary {
   align-items: center;
   margin-top: 14px;
 }
+.flow-row.flow-row-4 {
+  grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr;
+  gap: 8px;
+}
 .flow-step {
   background: var(--paper);
   border: 1px solid var(--line);
@@ -1892,7 +1896,7 @@ details.full-prompt-wrap summary {
   .ab-badge { margin-bottom: 8px; }
   .ab-card h4 { margin-bottom: 8px; }
   .ab-figure { margin-bottom: 10px; }
-  .flow-row { grid-template-columns: 1fr; }
+  .flow-row, .flow-row.flow-row-4 { grid-template-columns: 1fr; }
   .flow-arrow { transform: rotate(90deg); }
   .tip-table-wrap th:first-child,
   .tip-table-wrap td:first-child { min-width: auto; white-space: normal; }
