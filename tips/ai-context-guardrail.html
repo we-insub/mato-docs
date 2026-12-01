@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>AI가 없는 사실을 지어내지 않게 막는 기획 기준 문서 작성법과 복사용 템플릿 | Mato</title>
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <meta name="description" content="실무에서 자주 생기는 AI 환각(없는 수치·주소 지어내기)을 줄이는 사실 ID(F1·F2), `확인 필요` 표기, 출처 충돌 처리 규칙을 담은 실전 CONTEXT.md 기준 문서 양식과 복사용 템플릿을 정리했어요.">
+  <link rel="canonical" href="https://matomcp.com/tips/ai-context-guardrail.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Mato">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:title" content="AI가 없는 사실을 지어내지 않게 막는 기획 기준 문서 작성법과 복사용 템플릿 | Mato">
+  <meta property="og:description" content="실무에서 자주 생기는 AI 환각(없는 수치·주소 지어내기)을 줄이는 사실 ID(F1·F2), `확인 필요` 표기, 출처 충돌 처리 규칙을 담은 실전 CONTEXT.md 기준 문서 양식과 복사용 템플릿을 정리했어요.">
+  <meta property="og:url" content="https://matomcp.com/tips/ai-context-guardrail.html">
+  <meta property="og:image" content="https://matomcp.com/assets/tips/ai-context-guardrail/ab-after.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="AI가 없는 사실을 지어내지 않게 막는 기획 기준 문서 작성법과 복사용 템플릿 | Mato">
+  <meta name="twitter:description" content="실무에서 자주 생기는 AI 환각(없는 수치·주소 지어내기)을 줄이는 사실 ID(F1·F2), `확인 필요` 표기, 출처 충돌 처리 규칙을 담은 실전 CONTEXT.md 기준 문서 양식과 복사용 템플릿을 정리했어요.">
+  <meta name="twitter:image" content="https://matomcp.com/assets/tips/ai-context-guardrail/ab-after.jpg">
+  <link rel="icon" type="image/png" sizes="48x48" href="https://matomcp.com/icons/mato-48.png">
+  <link rel="apple-touch-icon" sizes="128x128" href="https://matomcp.com/icons/mato-128.png">
+  <link rel="stylesheet" href="../doc.css?v=20261201-17">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "@id": "https://matomcp.com/tips/ai-context-guardrail.html",
+      "url": "https://matomcp.com/tips/ai-context-guardrail.html",
+      "headline": "AI가 없는 사실을 지어내지 않게 막는 기획 기준 문서 작성법과 복사용 템플릿",
+      "name": "AI가 없는 사실을 지어내지 않게 막는 기획 기준 문서 작성법과 복사용 템플릿 | Mato",
+      "description": "실무에서 자주 생기는 AI 환각(없는 수치·주소 지어내기)을 줄이는 사실 ID(F1·F2), `확인 필요` 표기, 출처 충돌 처리 규칙을 담은 실전 CONTEXT.md 기준 문서 양식과 복사용 템플릿을 정리했어요.",
+      "image": "https://matomcp.com/assets/tips/ai-context-guardrail/ab-after.jpg",
+      "inLanguage": "ko",
+      "datePublished": "2026-12-01",
+      "dateModified": "2026-12-01",
+      "author": {
+        "@type": "Person",
+        "name": "마토"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "Mato",
+        "url": "https://matomcp.com/",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://matomcp.com/icons/mato-128.png"
+        }
+      },
+      "isPartOf": {
+        "@id": "https://matomcp.com/tips.html"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Mato",
+          "item": "https://matomcp.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "꿀팁",
+          "item": "https://matomcp.com/tips.html"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "AI가 없는 사실을 지어내지 않게 막는 기획 기준 문서 작성법과 복사용 템플릿",
+          "item": "https://matomcp.com/tips/ai-context-guardrail.html"
+        }
+      ]
+    }
+  ]
+}
+  </script>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-ZHS7GLTKHC"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-ZHS7GLTKHC');
+  </script>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4197979396402215" crossorigin="anonymous"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand-link" href="../index.html">
+        <img src="../icons/mato-48.png" width="34" height="34" alt="둥근 안경을 쓴 마토">
+        <span>Mato</span>
+      </a>
+      <nav class="nav" aria-label="주 메뉴">
+        <a href="../index.html">홈</a>
+        <a href="../download.html">다운로드</a>
+        <a href="../guide.html">사용설명서</a>
+        <a href="../security.html">보안</a>
+        <a href="../tips.html" aria-current="page">꿀팁</a>
+        <a href="https://www.youtube.com/@Mato_coder" target="_blank" rel="noopener noreferrer">유튜브 ↗</a>
+        <span class="auth-slot" id="authSlot"></span>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div id="viewerBanner" class="callout" style="margin-bottom:16px;"></div>
+
+    <section class="section-card" id="tipDetailSection">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
+        <a class="btn btn-outline" href="../tips.html" id="backToListBtn" style="padding:7px 14px; font-size:13.5px;">← 목록으로 돌아가기</a>
+        <div id="detailAdminActions" style="display:flex; gap:8px;" hidden>
+          <button type="button" class="btn btn-outline" id="editTipBtn" style="padding:7px 14px; font-size:13.5px;">수정</button>
+          <button type="button" class="btn btn-outline" id="deleteTipBtn" style="padding:7px 14px; font-size:13.5px; color:var(--warn); border-color:var(--warn-line);">삭제</button>
+        </div>
+      </div>
+      <div id="tipDetailContent">
+
+    <div class="tip-detail-head">
+      <div class="tip-badges" style="margin-bottom:8px;">
+        <span class="pill">ai-basics</span>
+        <span class="muted" style="font-size:13px;">작성자 마토 · 2026.12.01</span>
+      </div>
+      <h1 style="margin:0 0 8px; font-size:24px; line-height:1.35;">AI가 없는 사실을 지어내지 않게 막는 기획 기준 문서 작성법과 복사용 템플릿</h1>
+      <p class="muted" style="margin:0;">실무에서 자주 생기는 AI 환각(없는 수치·주소 지어내기)을 줄이는 사실 ID(F1·F2), `확인 필요` 표기, 출처 충돌 처리 규칙을 담은 실전 CONTEXT.md 기준 문서 양식과 복사용 템플릿을 정리했어요.</p>
+    </div>
+  
+<div class="tip-disclaimer">※ 기획 기준 문서를 붙여도 AI가 문맥을 누락하거나 옛날 지식을 섞어 답할 여지는 남아요. 발행 전 사실 ID(F1·F2)와 원문 대조는 사람이 마지막으로 한 번 확인해야 해요.</div>
+
+        <div class="why-grid">
+          
+            <article class="why-card">
+              <span class="why-label">왜 필요한가요?</span>
+              <h2>자료에 빠진 숫자가 있으면 AI가 임의로 채워 넣어요</h2>
+              <p>안내 글이나 비교표를 만들 때 가격·일정·주소가 비어 있으면 AI가 예전 학습 정보나 비슷한 사례를 끌어와 없는 숫자를 만들어 낼 수 있어요.</p>
+            </article>
+          
+            <article class="why-card">
+              <span class="why-label">언제 쓰면 좋나요?</span>
+              <h2>실제 사업 안내·비교 페이지·고객 문서를 처음 만들 때</h2>
+              <p>안내 페이지를 새로 작성할 때는 글쓰기 전에 CONTEXT.md 1장을 먼저 채워 AI에게 건네야 추측 없는 본문을 얻을 수 있어요.</p>
+            </article>
+          
+            <article class="why-card">
+              <span class="why-label">며칠마다 갱신하나요?</span>
+              <h2>가격·운영시간·공고가 바뀔 때마다 문서부터 고쳐요</h2>
+              <p>본문 HTML 여러 군데를 직접 수정하지 말고, 기준 문서의 사실 목록부터 바꾼 뒤 AI에게 변경된 사실만 본문과 표에 반영해 줘라고 요청해요.</p>
+            </article>
+          
+        </div>
+      
+
+        <section class="tip-detail-section">
+          <h2 class="sec-title">A vs B — 말로만 지시해 글 생성 vs 사실 ID 기준 문서로 글 생성</h2>
+          <div class="ab-grid">
+            
+          <div class="ab-card before">
+            <span class="ab-badge">A · 기준 문서 없이 주제만 던져 글 생성</span>
+            <h4>없는 가격과 옛날 일정이 그럴듯한 문장에 자연스럽게 섞여 들어가요</h4>
+            <figure class="ab-figure"><img src="../assets/tips/ai-context-guardrail/ab-before.jpg" alt="근거 없는 숫자와 오래된 날짜가 화려한 홍보 문구 속에 섞여 빨간 경고등이 켜진 모습" loading="lazy"></figure>
+            <ul><li>자료에 주차 요금이 빠져 있으면 AI가 주변 시세나 예전 기억으로 숫자를 만들어 넣어요.</li><li>본문 상단에는 9시 오픈이라 쓰고 하단 FAQ에는 10시라고 쓰는 앞뒤 모순이 생겨요.</li><li>안 가본 장소인데도 직접 둘러보니 동선이 좋았어요 같은 허위 경험담을 쓰기 쉬워요.</li></ul>
+          </div>
+        
+            
+          <div class="ab-card after">
+            <span class="ab-badge">B · 사실 ID(F1~F5) + `확인 필요` 템플릿 먼저 채우기</span>
+            <h4>모든 문장이 출처에 연결돼 틀린 내용을 바로 가려낼 수 있어요</h4>
+            <figure class="ab-figure"><img src="../assets/tips/ai-context-guardrail/ab-after.jpg" alt="F1, F2, F3 사실 배지가 출처 서류와 연결되고 미확인 항목은 노란 자물쇠 배지로 안전하게 분리된 모습" loading="lazy"></figure>
+            <ul><li>검증된 F1~F5 사실만 본문과 표에 들어가므로 독자에게 틀린 안내를 줄 위험이 줄어요.</li><li>미확인 정보는 확인 필요로 분리돼 발행 직전 빠짐없이 확인하거나 뺄 수 있어요.</li><li>기준 문서 한 곳만 업데이트하면 본문·표·FAQ·메타 설명을 일관되게 갱신할 수 있어요.</li></ul>
+          </div>
+        
+          </div>
+        </section>
+      
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <img src="../icons/mato-48.png" width="26" height="26" alt="Mato">
+        <span>Mato · 내 브라우저를 위한 로컬 MCP 도구</span>
+      </div>
+      <div class="footer-links">
+        <a href="../legal.html#terms">이용약관</a>
+        <a href="../legal.html#privacy">개인정보처리방침</a>
+        <a href="mailto:help@matomcp.com">help@matomcp.com</a>
+        <a href="https://www.youtube.com/@Mato_coder" target="_blank" rel="noopener noreferrer">유튜브 @Mato_coder ↗</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    window.MATO_TIP_PAGE = {"id":17,"slug":"ai-context-guardrail","basePath":"../"};
+  </script>
+  <script src="../site-auth.js?v=20261201-17"></script>
+  <script src="../tips.js?v=20261201-17"></script>
+</body>
+</html>

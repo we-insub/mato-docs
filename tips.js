@@ -3,6 +3,9 @@
 (function () {
   const DEMO_TIPS_KEY = "mato_demo_tips_v3";
   const DEMO_ROSTER_KEY = "mato_demo_roster_v1";
+  const TIP_PAGE = window.MATO_TIP_PAGE || null;
+  const BASE_PATH = TIP_PAGE?.basePath || "";
+  const DEFAULT_CANONICAL = "https://matomcp.com/tips.html";
 
   const TIER_RANK = { free: 0, bronze: 1, silver: 2, gold: 3 };
   const TIER_META = {
@@ -146,9 +149,11 @@
   let currentSkill = "all";
   let currentSearch = "";
   let currentDetailId = (() => {
+    if (TIP_PAGE?.id) return Number(TIP_PAGE.id);
     const n = Number(new URLSearchParams(location.search).get("tip"));
     return Number.isInteger(n) && n > 0 ? n : null;
   })();
+  let openEditOnLoad = new URLSearchParams(location.search).get("edit") === "1";
   let adminStatsCache = null;
   let selectedStatsDay = "";
   let currentAccountFilter = "all";
@@ -295,8 +300,38 @@
 
   function safeUrl(raw) {
     const trimmed = String(raw || "").trim();
-    if (/^(https?:\/\/|\/|\.\/|#)/i.test(trimmed)) return trimmed;
+    if (/^(https?:\/\/|\/|#)/i.test(trimmed)) return trimmed;
+    if (/^\.\//.test(trimmed)) return `${BASE_PATH}${trimmed.slice(2)}`;
+    if (/^assets\//i.test(trimmed)) return `${BASE_PATH}${trimmed}`;
     return "";
+  }
+
+  function getTipHref(tip) {
+    const cleanSlug = String(tip?.slug || "")
+      .trim()
+      .replace(/[^a-zA-Z0-9_-]/g, "");
+    if (cleanSlug) return `${BASE_PATH}tips/${encodeURIComponent(cleanSlug)}.html`;
+    return `${BASE_PATH}tips.html?tip=${encodeURIComponent(String(tip?.id || ""))}`;
+  }
+
+  function updateHeadMeta(tip) {
+    if (!tip) return;
+    const cleanSlug = String(tip.slug || "").trim().replace(/[^a-zA-Z0-9_-]/g, "");
+    const pageTitle = `${tip.title} | Mato`;
+    const pageDesc = tip.summary || "Mato 실전 사용법과 AI 입문·웹 자동화 가이드를 정리한 꿀팁이에요.";
+    const pageUrl = cleanSlug ? `https://matomcp.com/tips/${cleanSlug}.html` : `https://matomcp.com/tips.html?tip=${tip.id}`;
+    document.title = pageTitle;
+    const setMeta = (selector, attr, val) => {
+      const el = document.querySelector(selector);
+      if (el && val) el.setAttribute(attr, val);
+    };
+    setMeta('meta[name="description"]', "content", pageDesc);
+    setMeta('link[rel="canonical"]', "href", pageUrl);
+    setMeta('meta[property="og:title"]', "content", pageTitle);
+    setMeta('meta[property="og:description"]', "content", pageDesc);
+    setMeta('meta[property="og:url"]', "content", pageUrl);
+    setMeta('meta[name="twitter:title"]', "content", pageTitle);
+    setMeta('meta[name="twitter:description"]', "content", pageDesc);
   }
 
   function renderMarkdown(md) {
@@ -785,31 +820,37 @@
 
     if (!v.signedIn) {
       stopStatsPolling();
-      banner.className = "callout";
-      banner.innerHTML = `<strong>로그인 안내</strong> 멤버십 전용 꿀팁을 보려면 오른쪽 위 <button type="button" class="auth-btn" id="bannerLoginBtn" style="padding:3px 10px; margin:0 4px;">로그인</button>을 눌러 Mato에서 인증한 Google 계정으로 로그인하세요.`;
-      banner.querySelector("#bannerLoginBtn")?.addEventListener("click", window.MatoAuth.openLoginModal);
-      adminPanel.hidden = true;
+      if (banner) {
+        banner.className = "callout";
+        banner.innerHTML = `<strong>로그인 안내</strong> 멤버십 전용 꿀팁을 보려면 오른쪽 위 <button type="button" class="auth-btn" id="bannerLoginBtn" style="padding:3px 10px; margin:0 4px;">로그인</button>을 눌러 Mato에서 인증한 Google 계정으로 로그인하세요.`;
+        banner.querySelector("#bannerLoginBtn")?.addEventListener("click", window.MatoAuth.openLoginModal);
+      }
+      if (adminPanel) adminPanel.hidden = true;
       return;
     }
 
     if (sessionExpiredNotice && !v.isDemo) {
       stopStatsPolling();
-      banner.className = "callout warn";
-      banner.innerHTML = `<span class="em-warn">Google 로그인 세션이 만료되었어요 (${escapeHtml(v.email)})</span> 관리자 명단·실시간 사용 현황을 다시 불러오려면 <button type="button" class="auth-btn" id="bannerReloginBtn" style="padding:3px 10px; margin:0 4px;">다시 로그인</button>해 주세요.`;
-      banner.querySelector("#bannerReloginBtn")?.addEventListener("click", window.MatoAuth.openLoginModal);
-      adminPanel.hidden = true;
+      if (banner) {
+        banner.className = "callout warn";
+        banner.innerHTML = `<span class="em-warn">Google 로그인 세션이 만료되었어요 (${escapeHtml(v.email)})</span> 관리자 명단·실시간 사용 현황을 다시 불러오려면 <button type="button" class="auth-btn" id="bannerReloginBtn" style="padding:3px 10px; margin:0 4px;">다시 로그인</button>해 주세요.`;
+        banner.querySelector("#bannerReloginBtn")?.addEventListener("click", window.MatoAuth.openLoginModal);
+      }
+      if (adminPanel) adminPanel.hidden = true;
       return;
     }
 
     if (v.isAdmin) {
-      banner.className = "callout ok";
-      banner.innerHTML = `<span class="em-ok">관리자 로그인됨 (${escapeHtml(v.email)})</span> 모든 꿀팁 열람, 글 작성·수정·삭제, 멤버십 명단과 회원 일별 실시간 사용 현황을 볼 수 있어요.`;
-      adminPanel.hidden = false;
+      if (banner) {
+        banner.className = "callout ok";
+        banner.innerHTML = `<span class="em-ok">관리자 로그인됨 (${escapeHtml(v.email)})</span> 모든 꿀팁 열람, 글 작성·수정·삭제, 멤버십 명단과 회원 일별 실시간 사용 현황을 볼 수 있어요.`;
+      }
+      if (adminPanel) adminPanel.hidden = false;
       return;
     }
 
     stopStatsPolling();
-    adminPanel.hidden = true;
+    if (adminPanel) adminPanel.hidden = true;
     if (v.isMember) {
       const tm = getTierMeta(v.tier, true);
       const accessDesc =
@@ -818,9 +859,11 @@
           : v.tier === "silver"
             ? "무료 · Bronze · Silver 등급 꿀팁까지 열람할 수 있어요."
             : "무료 · Bronze 등급 꿀팁을 열람할 수 있어요.";
-      banner.className = "callout ok";
-      banner.innerHTML = `<span class="em-ok">${escapeHtml(tm.badge)} 인증 회원 (${escapeHtml(v.email)})</span> ${accessDesc}`;
-    } else {
+      if (banner) {
+        banner.className = "callout ok";
+        banner.innerHTML = `<span class="em-ok">${escapeHtml(tm.badge)} 인증 회원 (${escapeHtml(v.email)})</span> ${accessDesc}`;
+      }
+    } else if (banner) {
       banner.className = "callout warn";
       banner.innerHTML = `<span class="em-warn">일반 로그인 계정 (${escapeHtml(v.email)})</span> 무료 공개 글만 볼 수 있어요. 마토 유튜브 유료 멤버십 회원이라면 Chrome의 Mato 확장에서 <strong>내 멤버십 확인</strong>을 완료한 뒤 다시 로그인해 주세요.`;
     }
@@ -829,6 +872,10 @@
   async function refreshList() {
     sessionExpiredNotice = false;
     updateViewerBanner();
+    if (TIP_PAGE?.id) {
+      await openTipDetail(Number(TIP_PAGE.id));
+      return;
+    }
     const v = window.MatoAuth.getViewer();
 
     if (useDemoStore()) {
@@ -893,7 +940,7 @@
           const skillLabel = getSkillLabel(t.skill_level);
           const pinPill = t.pinned ? `<span class="pill">고정</span>` : "";
           return `
-          <button type="button" class="tip-row" data-tip-id="${t.id}">
+          <a class="tip-row" href="${escapeHtml(getTipHref(t))}" data-tip-id="${t.id}">
             <div class="tip-badges">
               <span class="tier-badge ${tm.cls}">${tm.label}</span>
               ${pinPill}
@@ -905,14 +952,10 @@
               ${t.summary ? `<div class="tip-summary">${escapeHtml(t.summary)}</div>` : ""}
             </div>
             <div class="tip-date">마토 · ${formatDate(t.created_at)} · 조회 ${Number(t.views || 0)}</div>
-          </button>
+          </a>
         `;
         })
         .join("");
-
-    box.querySelectorAll("[data-tip-id]").forEach((row) => {
-      row.addEventListener("click", () => openTipDetail(Number(row.getAttribute("data-tip-id"))));
-    });
   }
 
   function renderSeriesBox(series, currentId, category) {
@@ -934,7 +977,7 @@
             ${
               isCurrent
                 ? `<span class="series-title-current">${escapeHtml(item.title)}</span><span class="series-now">현재 글</span>`
-                : `<button type="button" class="series-link-btn" data-series-tip-id="${item.id}">${escapeHtml(item.title)}</button>`
+                : `<a class="series-link-btn" href="${escapeHtml(getTipHref(item))}">${escapeHtml(item.title)}</a>`
             }
           </li>
         `;
@@ -947,18 +990,18 @@
         <div class="series-pager">
           ${
             prev
-              ? `<button type="button" class="pager-btn" data-series-tip-id="${prev.id}">
+              ? `<a class="pager-btn" href="${escapeHtml(getTipHref(prev))}">
                   <span class="pager-dir">← 이전 글 (${escapeHtml(getTierMeta(prev.access_tier, true).label)})</span>
                   <span class="pager-title">${escapeHtml(prev.title)}</span>
-                </button>`
+                </a>`
               : `<div></div>`
           }
           ${
             next
-              ? `<button type="button" class="pager-btn next" data-series-tip-id="${next.id}">
+              ? `<a class="pager-btn next" href="${escapeHtml(getTipHref(next))}">
                   <span class="pager-dir">다음 글 (${escapeHtml(getTierMeta(next.access_tier, true).label)}) →</span>
                   <span class="pager-title">${escapeHtml(next.title)}</span>
-                </button>`
+                </a>`
               : `<div></div>`
           }
         </div>`
@@ -982,9 +1025,9 @@
     const adminActions = document.getElementById("detailAdminActions");
     const v = window.MatoAuth.getViewer();
 
-    listSec.hidden = true;
-    detailSec.hidden = false;
-    adminActions.hidden = !v.isAdmin;
+    if (listSec) listSec.hidden = true;
+    if (detailSec) detailSec.hidden = false;
+    if (adminActions) adminActions.hidden = !v.isAdmin;
 
     let tip = null;
     let locked = false;
@@ -1028,6 +1071,7 @@
     }
 
     detailSec.dataset.currentTip = JSON.stringify(tip);
+    updateHeadMeta(tip);
     const cat = normalizeCategory(tip.category);
     const tm = getTierMeta(requiredTier, tip.members_only);
     const skillLabel = getSkillLabel(tip.skill_level);
@@ -1113,18 +1157,22 @@
       ${seriesHtml}
     `;
     bindCopyButtons(contentEl);
-    contentEl.querySelectorAll("[data-series-tip-id]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        openTipDetail(Number(btn.getAttribute("data-series-tip-id")));
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      });
-    });
+    if (openEditOnLoad && v.isAdmin) {
+      openEditOnLoad = false;
+      openEditor(tip);
+    }
   }
 
   function closeDetail() {
+    if (TIP_PAGE?.id) {
+      location.href = `${BASE_PATH}tips.html`;
+      return;
+    }
     currentDetailId = null;
     document.getElementById("tipDetailSection").hidden = true;
     document.getElementById("boardListSection").hidden = false;
+    document.title = "Mato 꿀팁 | 브라우저 자동화 무료 프롬프트와 수익화 노하우";
+    document.querySelector('link[rel="canonical"]')?.setAttribute("href", DEFAULT_CANONICAL);
   }
 
   // ── Admin Editor ──
@@ -1760,30 +1808,39 @@
       renderList();
     });
 
-    document.getElementById("tipSearch").addEventListener("input", (e) => {
+    document.getElementById("tipSearch")?.addEventListener("input", (e) => {
       currentSearch = e.target.value;
       renderList();
     });
 
-    document.getElementById("backToListBtn").addEventListener("click", closeDetail);
-    document.getElementById("openEditorBtn").addEventListener("click", () => openEditor(null));
-    document.getElementById("closeEditorBtn").addEventListener("click", closeEditor);
-    document.getElementById("cancelEditorBtn").addEventListener("click", closeEditor);
-    document.getElementById("tipEditorForm").addEventListener("submit", saveTip);
+    document.getElementById("backToListBtn")?.addEventListener("click", (e) => {
+      if (TIP_PAGE?.id) return;
+      e.preventDefault?.();
+      closeDetail();
+    });
+    document.getElementById("openEditorBtn")?.addEventListener("click", () => openEditor(null));
+    document.getElementById("closeEditorBtn")?.addEventListener("click", closeEditor);
+    document.getElementById("cancelEditorBtn")?.addEventListener("click", closeEditor);
+    document.getElementById("tipEditorForm")?.addEventListener("submit", saveTip);
 
-    document.getElementById("editTipBtn").addEventListener("click", () => {
-      const raw = document.getElementById("tipDetailSection").dataset.currentTip;
+    document.getElementById("editTipBtn")?.addEventListener("click", () => {
+      if (TIP_PAGE?.id && !document.getElementById("tipEditorForm")) {
+        location.href = `${BASE_PATH}tips.html?tip=${encodeURIComponent(String(TIP_PAGE.id))}&edit=1`;
+        return;
+      }
+      const raw = document.getElementById("tipDetailSection")?.dataset.currentTip;
       if (raw) openEditor(JSON.parse(raw));
     });
-    document.getElementById("deleteTipBtn").addEventListener("click", deleteCurrentTip);
+    document.getElementById("deleteTipBtn")?.addEventListener("click", deleteCurrentTip);
 
-    document.getElementById("syncRosterBtn").addEventListener("click", runRealtimeSync);
-    document.getElementById("toggleMemberListBtn").addEventListener("click", () => {
+    document.getElementById("syncRosterBtn")?.addEventListener("click", runRealtimeSync);
+    document.getElementById("toggleMemberListBtn")?.addEventListener("click", () => {
       const box = document.getElementById("memberListBox");
+      if (!box) return;
       box.hidden = !box.hidden;
       updateRosterUi(cachedRoster);
     });
-    document.getElementById("memberSearchInput").addEventListener("input", renderMemberList);
+    document.getElementById("memberSearchInput")?.addEventListener("input", renderMemberList);
 
     document.getElementById("importRosterCsvBtn")?.addEventListener("click", () => {
       const input = document.getElementById("importRosterCsvFile");

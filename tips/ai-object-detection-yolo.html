@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>AI는 사진과 카메라 화면에서 물체를 어떻게 알아볼까요? 물체 인식(YOLO) 원리 | Mato</title>
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <meta name="description" content="CCTV·자율주행·스마트폰 카메라가 사진 속 여러 물체를 빠르게 경계 상자(Bounding Box)로 찾아내는 물체 인식(Object Detection)과 대표 모델 YOLO·YOLOv3의 격자 탐색 원리를 입문자 눈높이로 설명해요.">
+  <link rel="canonical" href="https://matomcp.com/tips/ai-object-detection-yolo.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Mato">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:title" content="AI는 사진과 카메라 화면에서 물체를 어떻게 알아볼까요? 물체 인식(YOLO) 원리 | Mato">
+  <meta property="og:description" content="CCTV·자율주행·스마트폰 카메라가 사진 속 여러 물체를 빠르게 경계 상자(Bounding Box)로 찾아내는 물체 인식(Object Detection)과 대표 모델 YOLO·YOLOv3의 격자 탐색 원리를 입문자 눈높이로 설명해요.">
+  <meta property="og:url" content="https://matomcp.com/tips/ai-object-detection-yolo.html">
+  <meta property="og:image" content="https://matomcp.com/assets/tips/ai-object-detection-yolo/ab-after.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="AI는 사진과 카메라 화면에서 물체를 어떻게 알아볼까요? 물체 인식(YOLO) 원리 | Mato">
+  <meta name="twitter:description" content="CCTV·자율주행·스마트폰 카메라가 사진 속 여러 물체를 빠르게 경계 상자(Bounding Box)로 찾아내는 물체 인식(Object Detection)과 대표 모델 YOLO·YOLOv3의 격자 탐색 원리를 입문자 눈높이로 설명해요.">
+  <meta name="twitter:image" content="https://matomcp.com/assets/tips/ai-object-detection-yolo/ab-after.jpg">
+  <link rel="icon" type="image/png" sizes="48x48" href="https://matomcp.com/icons/mato-48.png">
+  <link rel="apple-touch-icon" sizes="128x128" href="https://matomcp.com/icons/mato-128.png">
+  <link rel="stylesheet" href="../doc.css?v=20261201-17">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "@id": "https://matomcp.com/tips/ai-object-detection-yolo.html",
+      "url": "https://matomcp.com/tips/ai-object-detection-yolo.html",
+      "headline": "AI는 사진과 카메라 화면에서 물체를 어떻게 알아볼까요? 물체 인식(YOLO) 원리",
+      "name": "AI는 사진과 카메라 화면에서 물체를 어떻게 알아볼까요? 물체 인식(YOLO) 원리 | Mato",
+      "description": "CCTV·자율주행·스마트폰 카메라가 사진 속 여러 물체를 빠르게 경계 상자(Bounding Box)로 찾아내는 물체 인식(Object Detection)과 대표 모델 YOLO·YOLOv3의 격자 탐색 원리를 입문자 눈높이로 설명해요.",
+      "image": "https://matomcp.com/assets/tips/ai-object-detection-yolo/ab-after.jpg",
+      "inLanguage": "ko",
+      "datePublished": "2026-12-01",
+      "dateModified": "2026-12-01",
+      "author": {
+        "@type": "Person",
+        "name": "마토"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "Mato",
+        "url": "https://matomcp.com/",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://matomcp.com/icons/mato-128.png"
+        }
+      },
+      "isPartOf": {
+        "@id": "https://matomcp.com/tips.html"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Mato",
+          "item": "https://matomcp.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "꿀팁",
+          "item": "https://matomcp.com/tips.html"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "AI는 사진과 카메라 화면에서 물체를 어떻게 알아볼까요? 물체 인식(YOLO) 원리",
+          "item": "https://matomcp.com/tips/ai-object-detection-yolo.html"
+        }
+      ]
+    }
+  ]
+}
+  </script>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-ZHS7GLTKHC"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-ZHS7GLTKHC');
+  </script>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4197979396402215" crossorigin="anonymous"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand-link" href="../index.html">
+        <img src="../icons/mato-48.png" width="34" height="34" alt="둥근 안경을 쓴 마토">
+        <span>Mato</span>
+      </a>
+      <nav class="nav" aria-label="주 메뉴">
+        <a href="../index.html">홈</a>
+        <a href="../download.html">다운로드</a>
+        <a href="../guide.html">사용설명서</a>
+        <a href="../security.html">보안</a>
+        <a href="../tips.html" aria-current="page">꿀팁</a>
+        <a href="https://www.youtube.com/@Mato_coder" target="_blank" rel="noopener noreferrer">유튜브 ↗</a>
+        <span class="auth-slot" id="authSlot"></span>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div id="viewerBanner" class="callout" style="margin-bottom:16px;"></div>
+
+    <section class="section-card" id="tipDetailSection">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
+        <a class="btn btn-outline" href="../tips.html" id="backToListBtn" style="padding:7px 14px; font-size:13.5px;">← 목록으로 돌아가기</a>
+        <div id="detailAdminActions" style="display:flex; gap:8px;" hidden>
+          <button type="button" class="btn btn-outline" id="editTipBtn" style="padding:7px 14px; font-size:13.5px;">수정</button>
+          <button type="button" class="btn btn-outline" id="deleteTipBtn" style="padding:7px 14px; font-size:13.5px; color:var(--warn); border-color:var(--warn-line);">삭제</button>
+        </div>
+      </div>
+      <div id="tipDetailContent">
+
+    <div class="tip-detail-head">
+      <div class="tip-badges" style="margin-bottom:8px;">
+        <span class="pill">ai-basics</span>
+        <span class="muted" style="font-size:13px;">작성자 마토 · 2026.12.01</span>
+      </div>
+      <h1 style="margin:0 0 8px; font-size:24px; line-height:1.35;">AI는 사진과 카메라 화면에서 물체를 어떻게 알아볼까요? 물체 인식(YOLO) 원리</h1>
+      <p class="muted" style="margin:0;">CCTV·자율주행·스마트폰 카메라가 사진 속 여러 물체를 빠르게 경계 상자(Bounding Box)로 찾아내는 물체 인식(Object Detection)과 대표 모델 YOLO·YOLOv3의 격자 탐색 원리를 입문자 눈높이로 설명해요.</p>
+    </div>
+  
+<div class="tip-disclaimer">※ 이 글은 사진·영상 속 물체 인식(YOLO 계열 포함)의 핵심 원리를 입문자 눈높이에서 이해하기 쉽게 정리한 설명이에요. 실제 산업·보안 현장 도입 시에는 조명·가림·오탐률 테스트가 별도로 필요해요.</div>
+
+        <div class="why-grid">
+          
+            <article class="why-card">
+              <span class="why-label">왜 알아야 하나요?</span>
+              <h2>픽셀 숫자에서 형태 특징을 뽑아 물체를 판별해요</h2>
+              <p>사진이 픽셀 숫자로 들어오면 신경망이 윤곽선·형태·질감 특징을 뽑아내 어떤 물체가 어디에 있는지, 얼마나 확실한지 계산해요.</p>
+            </article>
+          
+            <article class="why-card">
+              <span class="why-label">YOLO가 왜 유명한가요?</span>
+              <h2>한 번의 계산으로 실시간 영상 처리 속도를 확보했어요</h2>
+              <p>기존 방식처럼 영역을 여러 차례 훑지 않고 화면을 격자로 나눠 한 번의 계산으로 물체의 위치와 종류를 함께 구해 실시간 영상에서도 빠르게 처리해요.</p>
+            </article>
+          
+            <article class="why-card">
+              <span class="why-label">어디에 쓰면 좋나요?</span>
+              <h2>현장 카메라 감지와 화면 UI 요소 인식에 쓰여요</h2>
+              <p>자율주행 차량의 보행자 감지, 매장 내 재고 수량과 제품 불량 확인, 에이전트가 화면 속 아이콘과 버튼 위치를 찾는 작업에 활용돼요.</p>
+            </article>
+          
+        </div>
+      
+
+        <section class="tip-detail-section">
+          <h2 class="sec-title">A vs B — 영역 반복 탐색 방식 vs YOLO의 격자 일괄 계산</h2>
+          <div class="ab-grid">
+            
+          <div class="ab-card before">
+            <span class="ab-badge">A · 작은 탐색 창을 수천 번 옮기며 하나씩 찾기</span>
+            <h4>계산량이 많아 실시간 영상 처리 속도가 떨어져요</h4>
+            <figure class="ab-figure"><img src="../assets/tips/ai-object-detection-yolo/ab-before.jpg" alt="작은 돋보기 창문이 사진 위를 수십 번 겹쳐 훑으며 모래시계 지연 경고가 뜨는 모습" loading="lazy"></figure>
+            <ul><li>왼쪽 위부터 오른쪽 아래까지 작은 창을 수천 번 이동하며 검사하느라 속도가 느렸어요.</li><li>부분 조각만 떼어 보고 판정하다 보니 전체 배경 맥락을 놓쳐 오답이 생기곤 했어요.</li><li>움직이는 CCTV나 자동차 카메라처럼 실시간으로 연속 처리해야 하는 곳에 쓰기 어려웠어요.</li></ul>
+          </div>
+        
+            
+          <div class="ab-card after">
+            <span class="ab-badge">B · 사진을 격자로 나누고 한 번에(YOLO) 상자 예측</span>
+            <h4>위치·크기·물체 종류를 동시에 계산해 실시간으로 찾아요</h4>
+            <figure class="ab-figure"><img src="../assets/tips/ai-object-detection-yolo/ab-after.jpg" alt="사진 위 3단계 크기 격자와 함께 사람, 자동차, 신호등이 깔끔한 컬러 네모 박스와 확률 배지로 한 번에 잡힌 모습" loading="lazy"></figure>
+            <ul><li>사진 전체를 한 번만 신경망에 통과시켜 여러 물체의 위치와 종류를 동시에 계산해요.</li><li>YOLOv3처럼 큰·중간·작은 격자를 함께 보면 큰 버스도, 멀리 있는 작은 신호등도 같이 잡아요.</li><li>겹친 상자는 가장 점수 높은 1개만 남기고 정리해 깔끔한 결과 화면을 보여줘요.</li></ul>
+          </div>
+        
+          </div>
+        </section>
+      
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <img src="../icons/mato-48.png" width="26" height="26" alt="Mato">
+        <span>Mato · 내 브라우저를 위한 로컬 MCP 도구</span>
+      </div>
+      <div class="footer-links">
+        <a href="../legal.html#terms">이용약관</a>
+        <a href="../legal.html#privacy">개인정보처리방침</a>
+        <a href="mailto:help@matomcp.com">help@matomcp.com</a>
+        <a href="https://www.youtube.com/@Mato_coder" target="_blank" rel="noopener noreferrer">유튜브 @Mato_coder ↗</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    window.MATO_TIP_PAGE = {"id":20,"slug":"ai-object-detection-yolo","basePath":"../"};
+  </script>
+  <script src="../site-auth.js?v=20261201-17"></script>
+  <script src="../tips.js?v=20261201-17"></script>
+</body>
+</html>

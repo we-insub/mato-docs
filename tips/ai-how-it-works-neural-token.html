@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>AI는 어떻게 생각하고 답을 만들까요? 뉴런 신경망과 토큰 동작 원리 | Mato</title>
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <meta name="description" content="사람 뇌의 신경세포를 본뜬 인공 뉴런과 가중치 신경망이 문장을 토큰 조각으로 나누어 읽고, 확률이 가장 높은 다음 토큰을 하나씩 이어 붙이는 생성형 AI의 동작 원리를 입문자 눈높이 그림으로 설명해요.">
+  <link rel="canonical" href="https://matomcp.com/tips/ai-how-it-works-neural-token.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Mato">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:title" content="AI는 어떻게 생각하고 답을 만들까요? 뉴런 신경망과 토큰 동작 원리 | Mato">
+  <meta property="og:description" content="사람 뇌의 신경세포를 본뜬 인공 뉴런과 가중치 신경망이 문장을 토큰 조각으로 나누어 읽고, 확률이 가장 높은 다음 토큰을 하나씩 이어 붙이는 생성형 AI의 동작 원리를 입문자 눈높이 그림으로 설명해요.">
+  <meta property="og:url" content="https://matomcp.com/tips/ai-how-it-works-neural-token.html">
+  <meta property="og:image" content="https://matomcp.com/assets/tips/ai-how-it-works-neural-token/ab-after.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="AI는 어떻게 생각하고 답을 만들까요? 뉴런 신경망과 토큰 동작 원리 | Mato">
+  <meta name="twitter:description" content="사람 뇌의 신경세포를 본뜬 인공 뉴런과 가중치 신경망이 문장을 토큰 조각으로 나누어 읽고, 확률이 가장 높은 다음 토큰을 하나씩 이어 붙이는 생성형 AI의 동작 원리를 입문자 눈높이 그림으로 설명해요.">
+  <meta name="twitter:image" content="https://matomcp.com/assets/tips/ai-how-it-works-neural-token/ab-after.jpg">
+  <link rel="icon" type="image/png" sizes="48x48" href="https://matomcp.com/icons/mato-48.png">
+  <link rel="apple-touch-icon" sizes="128x128" href="https://matomcp.com/icons/mato-128.png">
+  <link rel="stylesheet" href="../doc.css?v=20261201-17">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "@id": "https://matomcp.com/tips/ai-how-it-works-neural-token.html",
+      "url": "https://matomcp.com/tips/ai-how-it-works-neural-token.html",
+      "headline": "AI는 어떻게 생각하고 답을 만들까요? 뉴런 신경망과 토큰 동작 원리",
+      "name": "AI는 어떻게 생각하고 답을 만들까요? 뉴런 신경망과 토큰 동작 원리 | Mato",
+      "description": "사람 뇌의 신경세포를 본뜬 인공 뉴런과 가중치 신경망이 문장을 토큰 조각으로 나누어 읽고, 확률이 가장 높은 다음 토큰을 하나씩 이어 붙이는 생성형 AI의 동작 원리를 입문자 눈높이 그림으로 설명해요.",
+      "image": "https://matomcp.com/assets/tips/ai-how-it-works-neural-token/ab-after.jpg",
+      "inLanguage": "ko",
+      "datePublished": "2026-12-01",
+      "dateModified": "2026-12-01",
+      "author": {
+        "@type": "Person",
+        "name": "마토"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "Mato",
+        "url": "https://matomcp.com/",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://matomcp.com/icons/mato-128.png"
+        }
+      },
+      "isPartOf": {
+        "@id": "https://matomcp.com/tips.html"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Mato",
+          "item": "https://matomcp.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "꿀팁",
+          "item": "https://matomcp.com/tips.html"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "AI는 어떻게 생각하고 답을 만들까요? 뉴런 신경망과 토큰 동작 원리",
+          "item": "https://matomcp.com/tips/ai-how-it-works-neural-token.html"
+        }
+      ]
+    }
+  ]
+}
+  </script>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-ZHS7GLTKHC"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-ZHS7GLTKHC');
+  </script>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4197979396402215" crossorigin="anonymous"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand-link" href="../index.html">
+        <img src="../icons/mato-48.png" width="34" height="34" alt="둥근 안경을 쓴 마토">
+        <span>Mato</span>
+      </a>
+      <nav class="nav" aria-label="주 메뉴">
+        <a href="../index.html">홈</a>
+        <a href="../download.html">다운로드</a>
+        <a href="../guide.html">사용설명서</a>
+        <a href="../security.html">보안</a>
+        <a href="../tips.html" aria-current="page">꿀팁</a>
+        <a href="https://www.youtube.com/@Mato_coder" target="_blank" rel="noopener noreferrer">유튜브 ↗</a>
+        <span class="auth-slot" id="authSlot"></span>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div id="viewerBanner" class="callout" style="margin-bottom:16px;"></div>
+
+    <section class="section-card" id="tipDetailSection">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
+        <a class="btn btn-outline" href="../tips.html" id="backToListBtn" style="padding:7px 14px; font-size:13.5px;">← 목록으로 돌아가기</a>
+        <div id="detailAdminActions" style="display:flex; gap:8px;" hidden>
+          <button type="button" class="btn btn-outline" id="editTipBtn" style="padding:7px 14px; font-size:13.5px;">수정</button>
+          <button type="button" class="btn btn-outline" id="deleteTipBtn" style="padding:7px 14px; font-size:13.5px; color:var(--warn); border-color:var(--warn-line);">삭제</button>
+        </div>
+      </div>
+      <div id="tipDetailContent">
+
+    <div class="tip-detail-head">
+      <div class="tip-badges" style="margin-bottom:8px;">
+        <span class="pill">ai-basics</span>
+        <span class="muted" style="font-size:13px;">작성자 마토 · 2026.12.01</span>
+      </div>
+      <h1 style="margin:0 0 8px; font-size:24px; line-height:1.35;">AI는 어떻게 생각하고 답을 만들까요? 뉴런 신경망과 토큰 동작 원리</h1>
+      <p class="muted" style="margin:0;">사람 뇌의 신경세포를 본뜬 인공 뉴런과 가중치 신경망이 문장을 토큰 조각으로 나누어 읽고, 확률이 가장 높은 다음 토큰을 하나씩 이어 붙이는 생성형 AI의 동작 원리를 입문자 눈높이 그림으로 설명해요.</p>
+    </div>
+  
+<div class="tip-disclaimer">※ 이 글은 입문자 눈높이에 맞춰 AI(대형 언어 모델)의 기본 동작 원리를 비유로 설명했어요. 최신 모델은 여기에 추론 과정, 검색, 도구 호출 기능이 함께 결합되어 움직여요.</div>
+
+        <div class="why-grid">
+          
+            <article class="why-card">
+              <span class="why-label">왜 알아야 하나요?</span>
+              <h2>AI가 왜 틀린 답을 그럴듯하게 쓰는지 알게 돼요</h2>
+              <p>AI는 앞 문맥을 보고 가장 자연스러운 다음 글자 조각(토큰)을 확률로 계산해 하나씩 이어 붙여서 답을 만들어요.</p>
+            </article>
+          
+            <article class="why-card">
+              <span class="why-label">이걸 알면 뭐가 달라지나요?</span>
+              <h2>환각과 새 채팅창이 필요한 이유를 이해해요</h2>
+              <p>모르는 질문을 받아도 앞 문맥에 어울리는 다음 말을 확률로 이어 붙이는 구조라 사실과 다른 답이 나올 수 있어요. 그래서 참고 자료와 금지 규칙을 함께 주는 일이 중요해요.</p>
+            </article>
+          
+            <article class="why-card">
+              <span class="why-label">언제 떠올리면 좋나요?</span>
+              <h2>프롬프트가 잘 안 먹히거나 엉뚱한 답이 나올 때</h2>
+              <p>대화 위쪽에 잘못된 맥락이 쌓여 확률 방향이 틀어졌다고 짚으면, 새 채팅창을 열거나 원하는 예시 문장을 붙여 바로 교정할 수 있어요.</p>
+            </article>
+          
+        </div>
+      
+
+        <section class="tip-detail-section">
+          <h2 class="sec-title">A vs B — 검색기처럼 오해할 때 vs 다음 토큰 예측 원리를 알 때</h2>
+          <div class="ab-grid">
+            
+          <div class="ab-card before">
+            <span class="ab-badge">A · AI를 백과사전 검색창처럼 사용할 때</span>
+            <h4>저장된 원문을 꺼내 줄 거라 믿다가 틀린 정보에 속아요</h4>
+            <figure class="ab-figure"><img src="../assets/tips/ai-how-it-works-neural-token/ab-before.jpg" alt="거대한 파일 캐비닛 서랍을 뒤지는 모습처럼 AI를 오해해 가짜 숫자에 속는 이미지" loading="lazy"></figure>
+            <ul><li>AI가 모르면 모른다고 답할 줄 알고 공식 입장료나 최신 법령을 그냥 물어봐요.</li><li>단어 몇 개만 던져도 정확한 문서를 검색창처럼 바로 찾아줄 거라고 기대해요.</li><li>대화가 길어져도 AI가 앞선 규칙을 사람처럼 모두 기억하고 있다고 생각해요.</li></ul>
+          </div>
+        
+            
+          <div class="ab-card after">
+            <span class="ab-badge">B · `앞 문맥 → 다음 토큰 확률 예측` 원리로 활용</span>
+            <h4>참고 자료와 예시를 깔아주면 원하는 형식과 사실에 가까운 답을 얻어요</h4>
+            <figure class="ab-figure"><img src="../assets/tips/ai-how-it-works-neural-token/ab-after.jpg" alt="문장이 토큰 조각들로 나뉘어 빛나는 뉴런 신경망 층을 통과해 가장 알맞은 다음 단어 확률 막대를 고르는 모습" loading="lazy"></figure>
+            <ul><li>참고할 공식 글 1단락을 같이 주어 AI가 그 사실에 맞춰 다음 토큰을 고르게 해요.</li><li>원하는 표 모양이나 말투 예시 1줄을 먼저 깔아주어 AI가 그 패턴을 이어 쓰게 해요.</li><li>답이 어긋나면 앞 대화의 문맥이 꼬였다고 보고 새 채팅창을 열어 새로 시작해요.</li></ul>
+          </div>
+        
+          </div>
+        </section>
+      
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <img src="../icons/mato-48.png" width="26" height="26" alt="Mato">
+        <span>Mato · 내 브라우저를 위한 로컬 MCP 도구</span>
+      </div>
+      <div class="footer-links">
+        <a href="../legal.html#terms">이용약관</a>
+        <a href="../legal.html#privacy">개인정보처리방침</a>
+        <a href="mailto:help@matomcp.com">help@matomcp.com</a>
+        <a href="https://www.youtube.com/@Mato_coder" target="_blank" rel="noopener noreferrer">유튜브 @Mato_coder ↗</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    window.MATO_TIP_PAGE = {"id":19,"slug":"ai-how-it-works-neural-token","basePath":"../"};
+  </script>
+  <script src="../site-auth.js?v=20261201-17"></script>
+  <script src="../tips.js?v=20261201-17"></script>
+</body>
+</html>

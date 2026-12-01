@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>MCP란 무엇인가요? AI와 내 크롬 브라우저를 연결하는 Mato MCP | Mato</title>
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <meta name="description" content="AI가 외부 도구를 다루게 해주는 공용 규격 MCP의 개념부터, 내가 로그인해 둔 크롬 브라우저와 PC 앱을 연결해 주는 Mato MCP의 역할과 로컬 보안 구조를 차근차근 설명해요.">
+  <link rel="canonical" href="https://matomcp.com/tips/what-is-mcp-and-mato.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Mato">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:title" content="MCP란 무엇인가요? AI와 내 크롬 브라우저를 연결하는 Mato MCP | Mato">
+  <meta property="og:description" content="AI가 외부 도구를 다루게 해주는 공용 규격 MCP의 개념부터, 내가 로그인해 둔 크롬 브라우저와 PC 앱을 연결해 주는 Mato MCP의 역할과 로컬 보안 구조를 차근차근 설명해요.">
+  <meta property="og:url" content="https://matomcp.com/tips/what-is-mcp-and-mato.html">
+  <meta property="og:image" content="https://matomcp.com/assets/tips/what-is-mcp-and-mato/ab-after.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="MCP란 무엇인가요? AI와 내 크롬 브라우저를 연결하는 Mato MCP | Mato">
+  <meta name="twitter:description" content="AI가 외부 도구를 다루게 해주는 공용 규격 MCP의 개념부터, 내가 로그인해 둔 크롬 브라우저와 PC 앱을 연결해 주는 Mato MCP의 역할과 로컬 보안 구조를 차근차근 설명해요.">
+  <meta name="twitter:image" content="https://matomcp.com/assets/tips/what-is-mcp-and-mato/ab-after.jpg">
+  <link rel="icon" type="image/png" sizes="48x48" href="https://matomcp.com/icons/mato-48.png">
+  <link rel="apple-touch-icon" sizes="128x128" href="https://matomcp.com/icons/mato-128.png">
+  <link rel="stylesheet" href="../doc.css?v=20261201-17">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "@id": "https://matomcp.com/tips/what-is-mcp-and-mato.html",
+      "url": "https://matomcp.com/tips/what-is-mcp-and-mato.html",
+      "headline": "MCP란 무엇인가요? AI와 내 크롬 브라우저를 연결하는 Mato MCP",
+      "name": "MCP란 무엇인가요? AI와 내 크롬 브라우저를 연결하는 Mato MCP | Mato",
+      "description": "AI가 외부 도구를 다루게 해주는 공용 규격 MCP의 개념부터, 내가 로그인해 둔 크롬 브라우저와 PC 앱을 연결해 주는 Mato MCP의 역할과 로컬 보안 구조를 차근차근 설명해요.",
+      "image": "https://matomcp.com/assets/tips/what-is-mcp-and-mato/ab-after.jpg",
+      "inLanguage": "ko",
+      "datePublished": "2026-12-01",
+      "dateModified": "2026-12-01",
+      "author": {
+        "@type": "Person",
+        "name": "마토"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "Mato",
+        "url": "https://matomcp.com/",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://matomcp.com/icons/mato-128.png"
+        }
+      },
+      "isPartOf": {
+        "@id": "https://matomcp.com/tips.html"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Mato",
+          "item": "https://matomcp.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "꿀팁",
+          "item": "https://matomcp.com/tips.html"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "MCP란 무엇인가요? AI와 내 크롬 브라우저를 연결하는 Mato MCP",
+          "item": "https://matomcp.com/tips/what-is-mcp-and-mato.html"
+        }
+      ]
+    }
+  ]
+}
+  </script>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-ZHS7GLTKHC"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-ZHS7GLTKHC');
+  </script>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4197979396402215" crossorigin="anonymous"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand-link" href="../index.html">
+        <img src="../icons/mato-48.png" width="34" height="34" alt="둥근 안경을 쓴 마토">
+        <span>Mato</span>
+      </a>
+      <nav class="nav" aria-label="주 메뉴">
+        <a href="../index.html">홈</a>
+        <a href="../download.html">다운로드</a>
+        <a href="../guide.html">사용설명서</a>
+        <a href="../security.html">보안</a>
+        <a href="../tips.html" aria-current="page">꿀팁</a>
+        <a href="https://www.youtube.com/@Mato_coder" target="_blank" rel="noopener noreferrer">유튜브 ↗</a>
+        <span class="auth-slot" id="authSlot"></span>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div id="viewerBanner" class="callout" style="margin-bottom:16px;"></div>
+
+    <section class="section-card" id="tipDetailSection">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
+        <a class="btn btn-outline" href="../tips.html" id="backToListBtn" style="padding:7px 14px; font-size:13.5px;">← 목록으로 돌아가기</a>
+        <div id="detailAdminActions" style="display:flex; gap:8px;" hidden>
+          <button type="button" class="btn btn-outline" id="editTipBtn" style="padding:7px 14px; font-size:13.5px;">수정</button>
+          <button type="button" class="btn btn-outline" id="deleteTipBtn" style="padding:7px 14px; font-size:13.5px; color:var(--warn); border-color:var(--warn-line);">삭제</button>
+        </div>
+      </div>
+      <div id="tipDetailContent">
+
+    <div class="tip-detail-head">
+      <div class="tip-badges" style="margin-bottom:8px;">
+        <span class="pill">ai-basics</span>
+        <span class="muted" style="font-size:13px;">작성자 마토 · 2026.12.01</span>
+      </div>
+      <h1 style="margin:0 0 8px; font-size:24px; line-height:1.35;">MCP란 무엇인가요? AI와 내 크롬 브라우저를 연결하는 Mato MCP</h1>
+      <p class="muted" style="margin:0;">AI가 외부 도구를 다루게 해주는 공용 규격 MCP의 개념부터, 내가 로그인해 둔 크롬 브라우저와 PC 앱을 연결해 주는 Mato MCP의 역할과 로컬 보안 구조를 차근차근 설명해요.</p>
+    </div>
+  
+<div class="tip-disclaimer">※ Mato MCP는 AI가 내 브라우저 화면을 대신 보거나 제어할 수 있게 해주는 연결 도구예요. 로그인, 결제, 약관 동의 같은 민감한 클릭은 반드시 사용자가 직접 확인하면서 누르세요.</div>
+
+        <div class="why-grid">
+          
+            <article class="why-card">
+              <span class="why-label">왜 알아야 하나요?</span>
+              <h2>스크린샷과 복붙 수고를 줄여요</h2>
+              <p>AI가 내 크롬 화면을 보지 못하면 사람이 페이지를 열고 F12 개발자 도구를 열어 오류를 복사해 줘야 해요. MCP로 연결하면 AI가 화면을 직접 확인해요.</p>
+            </article>
+          
+            <article class="why-card">
+              <span class="why-label">언제 연결하면 좋나요?</span>
+              <h2>로그인·웹 확인 작업이 생길 때</h2>
+              <p>관리자 페이지 점검, 내 사이트 화면 깨짐 확인, 여러 쇼핑·공공 페이지 자료조사처럼 브라우저를 보면서 해야 하는 일이 있을 때 바로 켜서 쓸 수 있어요.</p>
+            </article>
+          
+            <article class="why-card">
+              <span class="why-label">며칠에 한 번씩 쓰나요?</span>
+              <h2>브라우저 작업이 필요할 때마다 켜요</h2>
+              <p>평소에는 꺼두어도 되고, AI에게 크롬 화면을 보여주며 일할 때만 Mato 확장에서 로컬 브리지 연결을 켜면 안전하게 쓸 수 있어요.</p>
+            </article>
+          
+        </div>
+      
+
+        <section class="tip-detail-section">
+          <h2 class="sec-title">A vs B — MCP 연결 전과 후가 어떻게 달라지나요?</h2>
+          <div class="ab-grid">
+            
+          <div class="ab-card before">
+            <span class="ab-badge">A · MCP 연결 없이 쓸 때</span>
+            <h4>사람이 눈과 손으로 브라우저와 AI 사이를 오가요</h4>
+            <figure class="ab-figure"><img src="../assets/tips/what-is-mcp-and-mato/ab-before.jpg" alt="AI가 크롬 화면을 보지 못해 벽으로 막혀 있고 사용자가 직접 스크린샷과 F12 개발자 도구를 복사하는 모습" loading="lazy"></figure>
+            <ul><li>로그인해야 보이는 관리자 화면은 일반 AI 웹 도구가 직접 열어볼 수 없어요.</li><li>화면 오류가 나면 사람이 F12 개발자 도구 콘솔과 네트워크 탭을 뒤져 직접 복사해야 해요.</li><li>여러 사이트를 비교할 때도 일일이 탭을 눌러 확인하고 메모장에 옮겨 적어야 해요.</li></ul>
+          </div>
+        
+            
+          <div class="ab-card after">
+            <span class="ab-badge">B · Mato MCP로 연결했을 때</span>
+            <h4>내가 쓰던 크롬 그대로 AI가 보고 진단까지 도와줘요</h4>
+            <figure class="ab-figure"><img src="../assets/tips/what-is-mcp-and-mato/ab-after.jpg" alt="AI Agent가 내 PC의 Mato MCP 로컬 연결로 로그인된 크롬 탭, 오류·네트워크 진단, PC 앱 창 제어에 연결된 모습" loading="lazy"></figure>
+            <ul><li>이미 로그인해 둔 크롬 탭을 그대로 열어 본문 확인과 클릭, 요약을 처리해요.</li><li>탭 진단 켜기 한 번이면 콘솔 에러와 API 실패 응답(4xx/5xx)을 AI가 직접 읽고 원인을 찾아요.</li><li>비밀번호를 따로 AI에게 알려주지 않아도 내 PC 안에서 안전하게 연결돼요.</li></ul>
+          </div>
+        
+          </div>
+        </section>
+      
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <img src="../icons/mato-48.png" width="26" height="26" alt="Mato">
+        <span>Mato · 내 브라우저를 위한 로컬 MCP 도구</span>
+      </div>
+      <div class="footer-links">
+        <a href="../legal.html#terms">이용약관</a>
+        <a href="../legal.html#privacy">개인정보처리방침</a>
+        <a href="mailto:help@matomcp.com">help@matomcp.com</a>
+        <a href="https://www.youtube.com/@Mato_coder" target="_blank" rel="noopener noreferrer">유튜브 @Mato_coder ↗</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    window.MATO_TIP_PAGE = {"id":7,"slug":"what-is-mcp-and-mato","basePath":"../"};
+  </script>
+  <script src="../site-auth.js?v=20261201-17"></script>
+  <script src="../tips.js?v=20261201-17"></script>
+</body>
+</html>
