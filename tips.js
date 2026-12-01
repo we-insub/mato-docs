@@ -1128,26 +1128,24 @@
         ${teaserHtml}
         <div class="paywall-wrap" aria-label="멤버십 전용 잠금 영역">
           <div class="paywall-mosaic" aria-hidden="true">
-            <div class="mosaic-card">
-              <div class="mosaic-bar" style="width:45%;"></div>
-              <div class="mosaic-bar" style="width:82%;"></div>
-              <div class="mosaic-code"></div>
-            </div>
-            <div class="mosaic-card">
-              <div class="mosaic-bar" style="width:52%;"></div>
-              <div class="mosaic-code"></div>
-            </div>
+            <div class="pm-line md"></div>
+            <div class="pm-line lg"></div>
+            <div class="pm-block"></div>
+            <div class="pm-line sm"></div>
+            <div class="pm-block"></div>
           </div>
-          <div class="paywall-card">
-            <span class="tier-badge ${tm.cls}" style="margin:0 auto 10px;">${tm.badge}</span>
-            <h3>${priceHint} 멤버십 전용 실전 본문이에요</h3>
-            <p>
-              복사해서 바로 실행하는 나노 프롬프트와 상세 코드는 ${escapeHtml(tm.label)} 등급 이상 회원에게만 열려요.
-            </p>
-            <div class="paywall-actions">
-              ${!v.signedIn ? `<button type="button" class="btn btn-accent" id="lockLoginBtn">Google 로그인하고 열기</button>` : ""}
-              <a class="btn btn-primary" href="https://www.youtube.com/@Mato_coder/join" target="_blank" rel="noopener noreferrer">등급 업그레이드 ↗</a>
-              <button type="button" class="btn btn-outline" id="lockBackBtn">목록으로</button>
+          <div class="paywall-overlay">
+            <div class="paywall-card">
+              <span class="tier-badge ${tm.cls}" style="margin:0 auto 10px;">${tm.badge}</span>
+              <h3>${priceHint} 멤버십 전용 실전 본문이에요</h3>
+              <p>
+                복사해서 바로 실행하는 나노 프롬프트와 상세 코드는 ${escapeHtml(tm.label)} 등급 이상 회원에게만 열려요.
+              </p>
+              <div class="paywall-actions">
+                ${!v.signedIn ? `<button type="button" class="btn btn-accent" id="lockLoginBtn">Google 로그인하고 열기</button>` : ""}
+                <a class="btn btn-primary" href="https://www.youtube.com/@Mato_coder/join" target="_blank" rel="noopener noreferrer">등급 업그레이드 ↗</a>
+                <button type="button" class="btn btn-outline" id="lockBackBtn">목록으로</button>
+              </div>
             </div>
           </div>
         </div>
