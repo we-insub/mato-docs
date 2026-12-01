@@ -731,6 +731,21 @@
     if (data.execGuide) {
       html += `<div class="callout" style="margin:12px 0 14px;">${inlineRich(data.execGuide)}</div>`;
     }
+    if (Array.isArray(data.practiceSamples) && data.practiceSamples.length) {
+      data.practiceSamples.forEach((ps, idx) => {
+        const psId = `practiceSample_${Number(tipId || 0)}_${idx + 1}`;
+        html += `
+          <div class="prompt-card" style="border-style:dashed; background:var(--card-warm);">
+            <div class="prompt-card-head">
+              <span class="prompt-title">${escapeHtml(ps.title || `연습 예제 ${idx + 1}`)}</span>
+              <button type="button" class="copy-btn" data-copy-target="${psId}">복사</button>
+            </div>
+            ${ps.desc ? `<p class="prompt-why">${inlineRich(ps.desc)}</p>` : ""}
+            <pre class="prompt-pre" id="${psId}">${escapeHtml(ps.sample || "")}</pre>
+          </div>
+        `;
+      });
+    }
     if (Array.isArray(data.steps)) {
       data.steps.forEach((st, idx) => {
         const pid = `promptStep_${Number(tipId || 0)}_${idx + 1}`;
