@@ -1052,6 +1052,128 @@ pre code {
 .prep-box strong { color: var(--accent-hover); }
 .prep-list { margin: 6px 0 0; padding-left: 18px; color: var(--ink); }
 .prep-list li + li { margin-top: 4px; }
+
+/* ── 하단 함께 보기 / 다음 글 공통 강조 컴포넌트 ── */
+.next-actions-box {
+  margin-top: 18px;
+  padding: 16px 18px;
+  background: linear-gradient(180deg, #fffaf2 0%, #ffffff 100%);
+  border: 1px solid #fed7aa;
+  border-left: 4px solid var(--accent);
+  border-radius: 12px;
+  box-shadow: 0 4px 14px rgba(194, 65, 12, 0.05);
+}
+.next-actions-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.next-actions-head strong {
+  font-size: 15.5px;
+  font-weight: 800;
+  color: #9a3412;
+  letter-spacing: -0.01em;
+}
+.next-action-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.next-action-item {
+  background: var(--paper);
+  border: 1px solid #f3e8d8;
+  border-radius: 10px;
+  padding: 11px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.next-action-item:hover {
+  border-color: #fdba74;
+  box-shadow: 0 3px 10px rgba(234, 88, 12, 0.08);
+}
+.next-action-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  flex-wrap: wrap;
+  line-height: 1.65;
+  font-size: 14px;
+  color: var(--ink);
+}
+.next-action-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+  flex-shrink: 0;
+  background: #ffedd5;
+  color: #9a3412;
+  border: 1px solid #fdba74;
+}
+.next-action-badge.is-primary {
+  background: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
+}
+.next-action-badge.is-connect {
+  background: #eff6ff;
+  color: #1d4ed8;
+  border-color: #bfdbfe;
+}
+.next-action-text {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+.next-action-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.next-action-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-weight: 700;
+  text-decoration: none;
+  background: #fff7ed;
+  color: #9a3412;
+  border: 1px solid #fed7aa;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+.next-action-chip:hover {
+  background: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
+  text-decoration: none;
+}
+.next-action-disclaimer {
+  margin: 12px 0 0;
+  padding-top: 10px;
+  border-top: 1px dashed #fed7aa;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+.step-captures {
+  margin-top: 12px;
+}
+.step-captures .capture-figure img {
+  max-height: 520px;
+  object-fit: contain;
+  background: #0f172a;
+}
 details.beginner-prep {
   margin-top: 12px;
   border: 1px solid var(--line);
@@ -1902,6 +2024,8 @@ details.full-prompt-wrap summary {
   .tip-table-wrap td:first-child { min-width: auto; white-space: normal; }
   .prompt-card { padding: 13px 12px; }
   .prompt-pre { padding: 14px 12px; font-size: 13px; line-height: 1.72; }
+  .next-actions-box { padding: 14px 13px; }
+  .next-action-row { flex-direction: column; gap: 5px; }
   .roadmap-erd-grid { grid-template-columns: 1fr; }
 }
 

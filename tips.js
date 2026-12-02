@@ -306,20 +306,26 @@
     return "";
   }
 
-  function getTipHref(tip) {
+  function getTipDirName(tip) {
     const cleanSlug = String(tip?.slug || "")
       .trim()
       .replace(/[^a-zA-Z0-9_-]/g, "");
-    if (cleanSlug) return `${BASE_PATH}tips/${encodeURIComponent(cleanSlug)}.html`;
-    return `${BASE_PATH}tips.html?tip=${encodeURIComponent(String(tip?.id || ""))}`;
+    if (cleanSlug) return cleanSlug;
+    return tip?.id ? `tip-${String(tip.id).trim()}` : "";
+  }
+
+  function getTipHref(tip) {
+    const dir = getTipDirName(tip);
+    if (dir) return `${BASE_PATH}tips/${encodeURIComponent(dir)}/`;
+    return `${BASE_PATH}tips.html`;
   }
 
   function updateHeadMeta(tip) {
     if (!tip) return;
-    const cleanSlug = String(tip.slug || "").trim().replace(/[^a-zA-Z0-9_-]/g, "");
+    const dir = getTipDirName(tip);
     const pageTitle = `${tip.title} | Mato`;
     const pageDesc = tip.summary || "Mato 실전 사용법과 AI 입문·웹 자동화 가이드를 정리한 꿀팁이에요.";
-    const pageUrl = cleanSlug ? `https://matomcp.com/tips/${cleanSlug}.html` : `https://matomcp.com/tips.html?tip=${tip.id}`;
+    const pageUrl = dir ? `https://matomcp.com/tips/${dir}/` : `https://matomcp.com/tips.html?tip=${tip.id}`;
     document.title = pageTitle;
     const setMeta = (selector, attr, val) => {
       const el = document.querySelector(selector);
@@ -724,7 +730,109 @@
     return html;
   }
 
-  function renderTipV1Body(data, tipId) {
+  function getKnownTipsDirectory(seriesList) {
+    const map = new Map();
+    const pushAll = (arr) => {
+      if (!Array.isArray(arr)) return;
+      for (const item of arr) {
+        if (!item || !item.id) continue;
+        map.set(Number(item.id), { ...map.get(Number(item.id)), ...item });
+      }
+    };
+    pushAll(window.MATO_TIP_DIRECTORY);
+    pushAll(allTips);
+    pushAll(seriesList);
+    return Array.from(map.values());
+  }
+
+  function resolveRelatedTips(rawText, directory, currentTipId) {
+    const found = [];
+    const seenIds = new Set([Number(currentTipId || 0)]);
+    const addTip = (tipObj) => {
+      if (!tipObj || !tipObj.id || seenIds.has(Number(tipObj.id))) return;
+      seenIds.add(Number(tipObj.id));
+      found.push(tipObj);
+    };
+
+    const labelToCat = {
+      "AI 입문": "ai-basics",
+      "웹 제작": "web-writing",
+      "웹 제작·글쓰기": "web-writing",
+      "검색·데이터": "seo-data",
+      "자동화·품질": "automation",
+      "수익화·확장": "monetization",
+      "도구 설명서": "tool-guide",
+    };
+
+    const catOrderRe = /(AI\s*입문|웹\s*제작(?:·글쓰기)?|검색·데이터|자동화·품질|수익화·확장|도구\s*설명서)\s*([0-9]+(?:\s*[·,]\s*[0-9]+)*)/g;
+    let m;
+    while ((m = catOrderRe.exec(rawText)) !== null) {
+      const catKey = labelToCat[m[1].replace(/\s+/g, " ").trim()] || labelToCat[m[1]];
+      if (!catKey) continue;
+      const nums = m[2].match(/[0-9]+/g) || [];
+      for (const nStr of nums) {
+        const ord = Number(nStr);
+        const match = directory.find((t) => normalizeCategory(t.category) === catKey && Number(t.series_order) === ord);
+        if (match) addTip(match);
+      }
+    }
+
+    const boldMatches = rawText.match(/\*\*([^*]+)\*\*/g) || [];
+    for (const bm of boldMatches) {
+      const clean = bm.replace(/\*\*/g, "").trim();
+      if (clean.length < 6) continue;
+      const match = directory.find((t) => t.title && (t.title === clean || t.title.includes(clean) || clean.includes(t.title)));
+      if (match) addTip(match);
+    }
+
+    return found;
+  }
+
+  function renderNextActionItem(rawItem, directory, currentTipId) {
+    const str = String(rawItem || "").trim();
+    const colonIdx = str.indexOf(":");
+    let badgeText = "";
+    let bodyText = str;
+
+    const leadMatch = str.match(/^\*\*([^*]+)\*\*\s*(?:\(([^)]+)\))?\s*[:·]\s*(.+)$/);
+    if (leadMatch) {
+      badgeText = leadMatch[2] ? `${leadMatch[1].trim()} (${leadMatch[2].trim()})` : leadMatch[1].trim();
+      bodyText = leadMatch[3].trim();
+    } else if (colonIdx > 0 && colonIdx < 42 && /^\*\*/.test(str)) {
+      badgeText = str.slice(0, colonIdx).replace(/\*\*/g, "").trim();
+      bodyText = str.slice(colonIdx + 1).trim();
+    }
+
+    let badgeCls = "next-action-badge";
+    if (/함께\s*보기|다음\s*글|다음\s*연결|바로\s*이어지는|실전\s*적용|실전\s*디버깅|웹\s*제작\s*시작/.test(badgeText)) {
+      badgeCls += " is-primary";
+    } else if (/연결|이전\s*글|참고|예산/.test(badgeText)) {
+      badgeCls += " is-connect";
+    }
+
+    const related = resolveRelatedTips(str, directory, currentTipId);
+    const chipsHtml = related.length
+      ? `<div class="next-action-chips">${related
+          .map((t) => {
+            const catLbl = getCategoryLabel(t.category);
+            const ordTag = Number(t.series_order) > 0 ? `${catLbl} ${String(t.series_order).padStart(2, "0")}` : catLbl;
+            return `<a class="next-action-chip" href="${escapeHtml(getTipHref(t))}"><span>↗ ${escapeHtml(ordTag)} · ${escapeHtml(t.title)}</span></a>`;
+          })
+          .join("")}</div>`
+      : "";
+
+    return `
+      <li class="next-action-item">
+        <div class="next-action-row">
+          ${badgeText ? `<span class="${badgeCls}">${escapeHtml(badgeText)}</span>` : ""}
+          <span class="next-action-text">${inlineRich(bodyText)}</span>
+        </div>
+        ${chipsHtml}
+      </li>
+    `;
+  }
+
+  function renderTipV1Body(data, tipId, seriesList) {
     let html = `<section class="tip-detail-section">`;
     html += `<h3 class="sec-title">${escapeHtml(data.heading || "나노 단위 복붙 프롬프트 (순서대로 실행하세요)")}</h3>`;
     if (data.intro) html += `<p class="muted" style="margin:0 0 12px;">${inlineRich(data.intro)}</p>`;
@@ -749,6 +857,15 @@
     if (Array.isArray(data.steps)) {
       data.steps.forEach((st, idx) => {
         const pid = `promptStep_${Number(tipId || 0)}_${idx + 1}`;
+        const stepImgsHtml = Array.isArray(st.images) && st.images.length
+          ? `<div class="capture-grid step-captures">${st.images
+              .map((cap) => {
+                const src = safeUrl(cap?.image);
+                if (!src) return "";
+                return `<figure class="capture-figure"><img src="${escapeHtml(src)}" alt="${escapeHtml(cap.caption || st.title || "")}" loading="lazy"><figcaption>${inlineRich(cap.caption || "")}</figcaption></figure>`;
+              })
+              .join("")}</div>`
+          : "";
         html += `
           <div class="prompt-card">
             <div class="prompt-card-head">
@@ -758,6 +875,7 @@
             ${st.why ? `<p class="prompt-why">${inlineRich(st.why)}</p>` : ""}
             <pre class="prompt-pre" id="${pid}">${escapeHtml(st.prompt || "")}</pre>
             ${st.check ? `<p class="step-check"><strong>성공 기준</strong> · ${inlineRich(st.check)}</p>` : ""}
+            ${stepImgsHtml}
           </div>
         `;
       });
@@ -767,11 +885,15 @@
     }
     if (data.nextActions) {
       const na = data.nextActions;
+      const directory = getKnownTipsDirectory(seriesList);
       html += `
-        <div class="prep-box" style="margin-top:14px;">
-          <strong>${escapeHtml(na.title || "다음에는 무엇을 하면 좋을까요?")}</strong>
-          ${Array.isArray(na.items) ? `<ul class="prep-list">${na.items.map((it) => `<li>${inlineRich(it)}</li>`).join("")}</ul>` : ""}
-          ${na.disclaimer ? `<p style="margin:10px 0 0; font-size:13.5px; color:var(--ink-soft);">${inlineRich(na.disclaimer)}</p>` : ""}
+        <div class="next-actions-box">
+          <div class="next-actions-head">
+            <span class="next-action-badge is-primary">함께 보기</span>
+            <strong>${escapeHtml(na.title || "다음에는 무엇을 하면 좋을까요?")}</strong>
+          </div>
+          ${Array.isArray(na.items) ? `<ul class="next-action-list">${na.items.map((it) => renderNextActionItem(it, directory, tipId)).join("")}</ul>` : ""}
+          ${na.disclaimer ? `<p class="next-action-disclaimer">${inlineRich(na.disclaimer)}</p>` : ""}
         </div>
       `;
     }
@@ -1112,7 +1234,7 @@
         : "";
     const contentObj = parseTipV1(tip.content);
     const contentHtml = contentObj
-      ? renderTipV1Body(contentObj, tip.id)
+      ? renderTipV1Body(contentObj, tip.id, series)
       : `<div class="tip-detail-body">${renderMarkdown(tip.content)}</div>`;
     const seriesHtml = renderSeriesBox(series, tip.id, cat);
 
