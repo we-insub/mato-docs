@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Mato 보안 | 로컬 처리 원칙과 데이터·권한 관리 안내</title>
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <meta name="description" content="Mato는 웹페이지 본문, 탭 주소, 캡처를 내 PC 안에서만 처리해요. 서버 최소 저장 항목과 권한 ON/OFF, Google API 준수 기준을 표로 안내해요.">
+  <link rel="canonical" href="https://matomcp.com/security/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Mato">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:title" content="Mato 보안 | 로컬 처리 원칙과 데이터·권한 관리 안내">
+  <meta property="og:description" content="Mato는 웹페이지 본문, 탭 주소, 캡처를 내 PC 안에서만 처리해요. 서버 최소 저장 항목과 권한 ON/OFF, Google API 준수 기준을 표로 안내해요.">
+  <meta property="og:url" content="https://matomcp.com/security/">
+  <meta property="og:image" content="https://matomcp.com/icons/mato-128.png">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Mato 보안 | 로컬 처리 원칙과 데이터·권한 관리 안내">
+  <meta name="twitter:description" content="Mato는 웹페이지 본문, 탭 주소, 캡처를 내 PC 안에서만 처리해요. 서버 최소 저장 항목과 권한 ON/OFF, Google API 준수 기준을 표로 안내해요.">
+  <meta name="twitter:image" content="https://matomcp.com/icons/mato-128.png">
+  <link rel="icon" type="image/png" sizes="48x48" href="https://matomcp.com/icons/mato-48.png">
+  <link rel="apple-touch-icon" sizes="128x128" href="https://matomcp.com/icons/mato-128.png">
+  <link rel="stylesheet" href="../doc.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": "https://matomcp.com/security/",
+        "url": "https://matomcp.com/security/",
+        "name": "Mato 보안 | 로컬 처리 원칙과 데이터·권한 관리 안내",
+        "description": "Mato는 웹페이지 본문, 탭 주소, 캡처를 내 PC 안에서만 처리해요. 서버 최소 저장 항목과 권한 ON/OFF, Google API 준수 기준을 표로 안내해요.",
+        "isPartOf": { "@id": "https://matomcp.com/#website" }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Mato", "item": "https://matomcp.com/" },
+          { "@type": "ListItem", "position": 2, "name": "보안", "item": "https://matomcp.com/security/" }
+        ]
+      }
+    ]
+  }
+  </script>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-ZHS7GLTKHC"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-ZHS7GLTKHC');
+  </script>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4197979396402215" crossorigin="anonymous"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand-link" href="../">
+        <img src="../icons/mato-48.png" width="34" height="34" alt="둥근 안경을 쓴 마토">
+        <span>Mato</span>
+      </a>
+      <nav class="nav" aria-label="주 메뉴">
+        <a href="../">홈</a>
+        <a href="../download/">다운로드</a>
+        <a href="../guide/">사용설명서</a>
+        <a href="../security/" aria-current="page">보안</a>
+        <a href="../tips/">꿀팁</a>
+        <a href="https://www.youtube.com/@Mato_coder" target="_blank" rel="noopener noreferrer">유튜브 ↗</a>
+        <span class="auth-slot" id="authSlot"></span>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-split">
+        <div>
+          <span class="hero-badge">로컬 처리 · 최소 권한 원칙</span>
+          <h1>브라우저 데이터는 내 PC 밖으로 나가지 않아요</h1>
+          <p class="hero-lead">
+            내가 보고 있는 웹페이지, 탭 주소, 화면 캡처, 공유한 앱 화면은 내 PC의 Chrome과 로컬 AI 앱 사이에서만 오가요. 계정 서버에는 로그인과 사용 한도 확인에 필요한 최소 정보만 보관해요.
+          </p>
+          <div class="btn-row">
+            <a class="btn btn-outline" href="#scope">데이터 처리 범위 표</a>
+            <a class="btn btn-outline" href="#controls">권한 ON/OFF 제어</a>
+          </div>
+        </div>
+
+        <!-- Data Separation Diagram -->
+        <div class="diagram-box" aria-label="로컬 처리와 서버 처리 분리 구조도">
+          <svg viewBox="0 0 460 250" width="460" height="250" role="img" aria-label="내 PC 내부 데이터와 계정 서버 데이터를 분리해 처리하는 구조도">
+            <!-- Left Box: Local PC -->
+            <rect x="10" y="12" width="215" height="226" rx="12" fill="#ebf7f0" stroke="#14633a" stroke-width="1.6"/>
+            <text x="117" y="38" text-anchor="middle" font-size="13" font-weight="800" fill="#14633a">내 PC 안에서만 처리</text>
+            <text x="117" y="56" text-anchor="middle" font-size="11" fill="#4e5666">외부 서버 저장 없음</text>
+            <rect x="24" y="72" width="187" height="28" rx="6" fill="#ffffff"/>
+            <text x="117" y="90" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1b2538">웹페이지 본문 · 클릭 · 입력</text>
+            <rect x="24" y="108" width="187" height="28" rx="6" fill="#ffffff"/>
+            <text x="117" y="126" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1b2538">열린 탭 주소 · 제목</text>
+            <rect x="24" y="144" width="187" height="28" rx="6" fill="#ffffff"/>
+            <text x="117" y="162" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1b2538">스크린샷 PNG · GIF 녹화</text>
+            <rect x="24" y="180" width="187" height="28" rx="6" fill="#ffffff"/>
+            <text x="117" y="198" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1b2538">콘솔 · 네트워크 · 공유 앱 창</text>
+
+            <!-- Right Box: Account Server -->
+            <rect x="239" y="12" width="211" height="226" rx="12" fill="#fffaf0" stroke="#c8bca6" stroke-width="1.5"/>
+            <text x="344" y="38" text-anchor="middle" font-size="13" font-weight="800" fill="#1b2538">계정 서버 (Supabase 도쿄)</text>
+            <text x="344" y="56" text-anchor="middle" font-size="11" fill="#4e5666">인증 · 한도 관리용 최소 항목</text>
+            <rect x="253" y="72" width="183" height="28" rx="6" fill="#ffffff" stroke="#e2d9c8"/>
+            <text x="344" y="90" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1b2538">Google sub · 이메일 주소</text>
+            <rect x="253" y="108" width="183" height="28" rx="6" fill="#ffffff" stroke="#e2d9c8"/>
+            <text x="344" y="126" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1b2538">YouTube 채널 해시 (원본 미저장)</text>
+            <rect x="253" y="144" width="183" height="28" rx="6" fill="#ffffff" stroke="#e2d9c8"/>
+            <text x="344" y="162" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1b2538">연결 PC · 브라우저 식별값</text>
+            <rect x="253" y="180" width="183" height="28" rx="6" fill="#ffffff" stroke="#e2d9c8"/>
+            <text x="344" y="198" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1b2538">일일 MCP 호출 횟수</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- Data Scope Table -->
+    <section class="section-card" id="scope">
+      <div class="section-head">
+        <div>
+          <h2>데이터가 어디에서 처리되나요?</h2>
+          <p class="section-sub">브라우저 콘텐츠와 계정 인증 정보를 완전히 분리해 처리해요.</p>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>정보 종류</th>
+              <th>처리 위치</th>
+              <th>외부 서버 저장</th>
+              <th>목적</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>웹페이지 본문 · 폼 입력 · 탭 목록</strong></td>
+              <td><span class="pill ok">내 PC 로컬</span></td>
+              <td>저장 안 함</td>
+              <td>사용자가 지시한 로컬 AI 작업 수행</td>
+            </tr>
+            <tr>
+              <td><strong>화면 캡처 · GIF · 공유 앱 창</strong></td>
+              <td><span class="pill ok">내 PC 로컬</span></td>
+              <td>저장 안 함</td>
+              <td>화면 확인 및 파일 저장</td>
+            </tr>
+            <tr>
+              <td><strong>콘솔 · 네트워크 · 북마크 · 기록</strong></td>
+              <td><span class="pill ok">내 PC 로컬</span></td>
+              <td>저장 안 함</td>
+              <td>사용자가 권한을 켰을 때만 로컬 조회</td>
+            </tr>
+            <tr>
+              <td><strong>Google 로그인 (sub · 이메일)</strong></td>
+              <td><span class="pill">Supabase 도쿄</span></td>
+              <td>RLS 암호화 보관</td>
+              <td>본인 확인 및 일일·기기 한도 관리</td>
+            </tr>
+            <tr>
+              <td><strong>YouTube 멤버십 확인</strong></td>
+              <td><span class="pill">단방향 해시</span></td>
+              <td>원본 ID 미저장</td>
+              <td><code>HMAC-SHA256</code> 해시로 @Mato_coder 유료 멤버십 대조</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Permission Controls Table -->
+    <section class="section-card" id="controls">
+      <div class="section-head">
+        <div>
+          <h2>내가 직접 켜고 끄는 권한 범위</h2>
+          <p class="section-sub">민감한 기능은 기본으로 잠겨 있거나, Mato 팝업에서 스위치 하나로 바로 끌 수 있어요.</p>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>권한 항목</th>
+              <th>제어 방법</th>
+              <th>안전 장치</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>접근 사이트 제한</strong></td>
+              <td>전체 사이트 허용 OFF → <strong>이 사이트 허용</strong></td>
+              <td>내가 허락한 사이트만 AI가 읽고 조작해요.</td>
+            </tr>
+            <tr>
+              <td><strong>탭 진단 (콘솔·네트워크·좌표 클릭)</strong></td>
+              <td>현재 탭 → <strong>탭 진단 켜기</strong></td>
+              <td>디버깅이 필요할 때만 직접 켜서 써요.</td>
+            </tr>
+            <tr>
+              <td><strong>앱 창 공유</strong></td>
+              <td><strong>창 선택</strong> / <strong>공유 중지</strong></td>
+              <td>선택한 창 1개만 공유되며 언제든 즉시 중단해요.</td>
+            </tr>
+            <tr>
+              <td><strong>북마크 · 방문 기록 · 다운로드</strong></td>
+              <td>추가 도구 권한 스위치</td>
+              <td>조회 작업이 필요할 때만 선택적으로 켜요.</td>
+            </tr>
+            <tr>
+              <td><strong>YouTube 권한 (<code>youtube.readonly</code>)</strong></td>
+              <td><strong>내 멤버십 확인</strong> 클릭 시 1회 요청</td>
+              <td>유료 멤버십 확인에만 쓰며, Google 계정 설정에서 언제든 철회할 수 있어요.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout ok">
+        <span class="em-ok">Google API Limited Use 준수</span> Google·YouTube API로 확인한 정보는 로그인 인증과 유료 멤버십 확인에만 쓰며, 광고·제3자 판매·AI 모델 학습에는 절대 사용하지 않아요.
+      </div>
+    </section>
+
+    <!-- Logout vs Withdraw -->
+    <section class="section-card">
+      <div class="section-head">
+        <div>
+          <h2>로그아웃과 회원탈퇴 차이</h2>
+          <p class="section-sub">잠시 사용을 멈출 때는 로그아웃을, 데이터를 모두 지울 때는 회원탈퇴를 선택해요.</p>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>구분</th>
+              <th>브리지 · 도구 상태</th>
+              <th>서버 데이터</th>
+              <th>다시 로그인</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>로그아웃</strong></td>
+              <td>연결 즉시 해제, 모든 도구 잠김</td>
+              <td>계정·등급 정보 유지</td>
+              <td><span class="em-ok">언제든 가능</span></td>
+            </tr>
+            <tr>
+              <td><span class="em-warn">회원탈퇴</span></td>
+              <td>연결 즉시 해제, 모든 도구 잠김</td>
+              <td>기기·사용량·YouTube 연동 기록 즉시 영구 삭제 (재가입 방지용 <code>sub_hash</code>만 분리 보관)</td>
+              <td><span class="em-warn">같은 Google 계정 재가입 불가</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="muted" style="margin-top:12px;">자세한 법적 조항과 국외 이전 명세는 하단의 <a href="../legal/#privacy">개인정보처리방침</a>에서 확인할 수 있어요.</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <img src="../icons/mato-48.png" width="26" height="26" alt="Mato">
+        <span>Mato · 내 브라우저를 위한 로컬 MCP 도구</span>
+      </div>
+      <div class="footer-links">
+        <a href="../legal/#terms">이용약관</a>
+        <a href="../legal/#privacy">개인정보처리방침</a>
+        <a href="mailto:help@matomcp.com">help@matomcp.com</a>
+        <a href="https://www.youtube.com/@Mato_coder" target="_blank" rel="noopener noreferrer">유튜브 @Mato_coder ↗</a>
+      </div>
+    </div>
+  </footer>
+  <script src="../site-auth.js"></script>
+</body>
+</html>

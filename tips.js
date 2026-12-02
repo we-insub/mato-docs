@@ -5,7 +5,7 @@
   const DEMO_ROSTER_KEY = "mato_demo_roster_v1";
   const TIP_PAGE = window.MATO_TIP_PAGE || null;
   const BASE_PATH = TIP_PAGE?.basePath || "";
-  const DEFAULT_CANONICAL = "https://matomcp.com/tips.html";
+  const DEFAULT_CANONICAL = "https://matomcp.com/tips/";
 
   const TIER_RANK = { free: 0, bronze: 1, silver: 2, gold: 3 };
   const TIER_META = {
@@ -317,7 +317,7 @@
   function getTipHref(tip) {
     const dir = getTipDirName(tip);
     if (dir) return `${BASE_PATH}tips/${encodeURIComponent(dir)}/`;
-    return `${BASE_PATH}tips.html`;
+    return `${BASE_PATH}tips/`;
   }
 
   function updateHeadMeta(tip) {
@@ -325,7 +325,7 @@
     const dir = getTipDirName(tip);
     const pageTitle = `${tip.title} | Mato`;
     const pageDesc = tip.summary || "Mato 실전 사용법과 AI 입문·웹 자동화 가이드를 정리한 꿀팁이에요.";
-    const pageUrl = dir ? `https://matomcp.com/tips/${dir}/` : `https://matomcp.com/tips.html?tip=${tip.id}`;
+    const pageUrl = dir ? `https://matomcp.com/tips/${dir}/` : `https://matomcp.com/tips/?tip=${tip.id}`;
     document.title = pageTitle;
     const setMeta = (selector, attr, val) => {
       const el = document.querySelector(selector);
@@ -1310,7 +1310,7 @@
 
   function closeDetail() {
     if (TIP_PAGE?.id) {
-      location.href = `${BASE_PATH}tips.html`;
+      location.href = `${BASE_PATH}tips/`;
       return;
     }
     currentDetailId = null;
@@ -1970,7 +1970,7 @@
 
     document.getElementById("editTipBtn")?.addEventListener("click", () => {
       if (TIP_PAGE?.id && !document.getElementById("tipEditorForm")) {
-        location.href = `${BASE_PATH}tips.html?tip=${encodeURIComponent(String(TIP_PAGE.id))}&edit=1`;
+        location.href = `${BASE_PATH}tips/?tip=${encodeURIComponent(String(TIP_PAGE.id))}&edit=1`;
         return;
       }
       const raw = document.getElementById("tipDetailSection")?.dataset.currentTip;
@@ -2078,7 +2078,7 @@
       btn.textContent = nextHidden ? "글감 ERD 로드맵" : "로드맵 닫기";
       if (!nextHidden && frame) {
         if (!frame.src || frame.src === "about:blank") {
-          frame.src = "roadmap-erd.html?v=20261201-16";
+          frame.src = `${BASE_PATH}roadmap-erd.html?v=20261201-16`;
         }
         box.scrollIntoView({ behavior: "smooth", block: "nearest" });
       }
