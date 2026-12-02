@@ -5,22 +5,22 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>AI는 사진과 카메라 화면에서 물체를 어떻게 알아볼까요? 물체 인식(YOLO) 원리 | Mato</title>
   <meta name="robots" content="index,follow,max-image-preview:large">
-  <meta name="description" content="CCTV·자율주행·스마트폰 카메라가 사진 속 여러 물체를 빠르게 경계 상자(Bounding Box)로 찾아내는 물체 인식(Object Detection)과 대표 모델 YOLO·YOLOv3의 격자 탐색 원리를 입문자 눈높이로 설명해요.">
+  <meta name="description" content="CCTV나 자율주행, 스마트폰 카메라가 사진 속 여러 물체를 경계 상자(Bounding Box)로 찾아내는 물체 인식(Object Detection)과 YOLO, YOLOv3의 격자 탐색 원리를 입문자 눈높이로 설명해요.">
   <link rel="canonical" href="https://matomcp.com/tips/ai-object-detection-yolo.html">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Mato">
   <meta property="og:locale" content="ko_KR">
   <meta property="og:title" content="AI는 사진과 카메라 화면에서 물체를 어떻게 알아볼까요? 물체 인식(YOLO) 원리 | Mato">
-  <meta property="og:description" content="CCTV·자율주행·스마트폰 카메라가 사진 속 여러 물체를 빠르게 경계 상자(Bounding Box)로 찾아내는 물체 인식(Object Detection)과 대표 모델 YOLO·YOLOv3의 격자 탐색 원리를 입문자 눈높이로 설명해요.">
+  <meta property="og:description" content="CCTV나 자율주행, 스마트폰 카메라가 사진 속 여러 물체를 경계 상자(Bounding Box)로 찾아내는 물체 인식(Object Detection)과 YOLO, YOLOv3의 격자 탐색 원리를 입문자 눈높이로 설명해요.">
   <meta property="og:url" content="https://matomcp.com/tips/ai-object-detection-yolo.html">
   <meta property="og:image" content="https://matomcp.com/assets/tips/ai-object-detection-yolo/ab-after.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="AI는 사진과 카메라 화면에서 물체를 어떻게 알아볼까요? 물체 인식(YOLO) 원리 | Mato">
-  <meta name="twitter:description" content="CCTV·자율주행·스마트폰 카메라가 사진 속 여러 물체를 빠르게 경계 상자(Bounding Box)로 찾아내는 물체 인식(Object Detection)과 대표 모델 YOLO·YOLOv3의 격자 탐색 원리를 입문자 눈높이로 설명해요.">
+  <meta name="twitter:description" content="CCTV나 자율주행, 스마트폰 카메라가 사진 속 여러 물체를 경계 상자(Bounding Box)로 찾아내는 물체 인식(Object Detection)과 YOLO, YOLOv3의 격자 탐색 원리를 입문자 눈높이로 설명해요.">
   <meta name="twitter:image" content="https://matomcp.com/assets/tips/ai-object-detection-yolo/ab-after.jpg">
   <link rel="icon" type="image/png" sizes="48x48" href="https://matomcp.com/icons/mato-48.png">
   <link rel="apple-touch-icon" sizes="128x128" href="https://matomcp.com/icons/mato-128.png">
-  <link rel="stylesheet" href="../doc.css?v=20261202-03">
+  <link rel="stylesheet" href="../doc.css?v=20261202-04">
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -31,7 +31,7 @@
       "url": "https://matomcp.com/tips/ai-object-detection-yolo.html",
       "headline": "AI는 사진과 카메라 화면에서 물체를 어떻게 알아볼까요? 물체 인식(YOLO) 원리",
       "name": "AI는 사진과 카메라 화면에서 물체를 어떻게 알아볼까요? 물체 인식(YOLO) 원리 | Mato",
-      "description": "CCTV·자율주행·스마트폰 카메라가 사진 속 여러 물체를 빠르게 경계 상자(Bounding Box)로 찾아내는 물체 인식(Object Detection)과 대표 모델 YOLO·YOLOv3의 격자 탐색 원리를 입문자 눈높이로 설명해요.",
+      "description": "CCTV나 자율주행, 스마트폰 카메라가 사진 속 여러 물체를 경계 상자(Bounding Box)로 찾아내는 물체 인식(Object Detection)과 YOLO, YOLOv3의 격자 탐색 원리를 입문자 눈높이로 설명해요.",
       "image": "https://matomcp.com/assets/tips/ai-object-detection-yolo/ab-after.jpg",
       "inLanguage": "ko",
       "datePublished": "2026-12-01",
@@ -128,29 +128,29 @@
         <span class="muted" style="font-size:13px;">작성자 마토 · 2026.12.02</span>
       </div>
       <h1 style="margin:0 0 8px; font-size:24px; line-height:1.35;">AI는 사진과 카메라 화면에서 물체를 어떻게 알아볼까요? 물체 인식(YOLO) 원리</h1>
-      <p class="muted" style="margin:0;">CCTV·자율주행·스마트폰 카메라가 사진 속 여러 물체를 빠르게 경계 상자(Bounding Box)로 찾아내는 물체 인식(Object Detection)과 대표 모델 YOLO·YOLOv3의 격자 탐색 원리를 입문자 눈높이로 설명해요.</p>
+      <p class="muted" style="margin:0;">CCTV나 자율주행, 스마트폰 카메라가 사진 속 여러 물체를 경계 상자(Bounding Box)로 찾아내는 물체 인식(Object Detection)과 YOLO, YOLOv3의 격자 탐색 원리를 입문자 눈높이로 설명해요.</p>
     </div>
   
-<div class="tip-disclaimer">※ 이 글은 사진·영상 속 물체 인식(YOLO 계열 포함)의 핵심 원리를 입문자 눈높이에서 이해하기 쉽게 정리한 설명이에요. 실제 산업·보안 현장 도입 시에는 조명·가림·오탐률 테스트가 별도로 필요해요.</div>
+<div class="tip-disclaimer">※ 이 글은 사진과 영상 속 물체 인식(YOLO 계열 포함)의 핵심 원리를 입문자 눈높이에서 쉽게 푼 설명이에요. 실제 현장이나 보안 시스템에 적용할 때는 조명, 가림, 오탐률 테스트를 따로 거쳐야 해요.</div>
 
         <div class="why-grid">
           
             <article class="why-card">
               <span class="why-label">왜 알아야 하나요?</span>
               <h2>픽셀 숫자에서 형태 특징을 뽑아 물체를 판별해요</h2>
-              <p>사진이 픽셀 숫자로 들어오면 신경망이 윤곽선·형태·질감 특징을 뽑아내 어떤 물체가 어디에 있는지, 얼마나 확실한지 계산해요.</p>
+              <p>사진이 픽셀 숫자로 들어오면 신경망이 윤곽선과 형태, 질감 특징을 뽑아내 어떤 물체가 어디에 있는지와 얼마나 확실한지 계산해요.</p>
             </article>
           
             <article class="why-card">
               <span class="why-label">YOLO가 왜 유명한가요?</span>
               <h2>한 번의 계산으로 실시간 영상 처리 속도를 확보했어요</h2>
-              <p>기존 방식처럼 영역을 여러 차례 훑지 않고 화면을 격자로 나눠 한 번의 계산으로 물체의 위치와 종류를 함께 구해 실시간 영상에서도 빠르게 처리해요.</p>
+              <p>기존 방식처럼 화면을 여러 번 훑지 않고 격자로 한꺼번에 나눠 물체 위치와 종류를 동시에 계산해요. 그래서 움직이는 영상도 끊김 없이 다룰 수 있어요.</p>
             </article>
           
             <article class="why-card">
               <span class="why-label">어디에 쓰면 좋나요?</span>
               <h2>현장 카메라 감지와 화면 UI 요소 인식에 쓰여요</h2>
-              <p>자율주행 차량의 보행자 감지, 매장 내 재고 수량과 제품 불량 확인, 에이전트가 화면 속 아이콘과 버튼 위치를 찾는 작업에 활용돼요.</p>
+              <p>자율주행 차량의 보행자 감지, 매장 재고와 제품 불량 확인, 에이전트가 화면 속 아이콘과 버튼 위치를 찾는 작업에 두루 쓰여요.</p>
             </article>
           
         </div>
@@ -172,7 +172,7 @@
             <span class="ab-badge">B · 사진을 격자로 나누고 한 번에(YOLO) 상자 예측</span>
             <h4>위치·크기·물체 종류를 동시에 계산해 실시간으로 찾아요</h4>
             <figure class="ab-figure"><img src="../assets/tips/ai-object-detection-yolo/ab-after.jpg" alt="사진 위 3단계 크기 격자와 함께 사람, 자동차, 신호등이 깔끔한 컬러 네모 박스와 확률 배지로 한 번에 잡힌 모습" loading="lazy"></figure>
-            <ul><li>사진 전체를 한 번만 신경망에 통과시켜 여러 물체의 위치와 종류를 동시에 계산해요.</li><li>YOLOv3처럼 큰·중간·작은 격자를 함께 보면 큰 버스도, 멀리 있는 작은 신호등도 같이 잡아요.</li><li>겹친 상자는 가장 점수 높은 1개만 남기고 정리해 깔끔한 결과 화면을 보여줘요.</li></ul>
+            <ul><li>사진 전체를 한 번만 신경망에 통과시켜 여러 물체의 위치와 종류를 동시에 계산해요.</li><li>YOLOv3처럼 큰, 중간, 작은 격자를 함께 보면 큰 버스도 멀리 있는 작은 신호등도 같이 잡아요.</li><li>겹친 상자는 가장 점수 높은 1개만 남기고 정리해 깔끔한 결과 화면을 보여줘요.</li></ul>
           </div>
         
           </div>
@@ -200,7 +200,7 @@
   <script>
     window.MATO_TIP_PAGE = {"id":20,"slug":"ai-object-detection-yolo","basePath":"../"};
   </script>
-  <script src="../site-auth.js?v=20261202-03"></script>
-  <script src="../tips.js?v=20261202-03"></script>
+  <script src="../site-auth.js?v=20261202-04"></script>
+  <script src="../tips.js?v=20261202-04"></script>
 </body>
 </html>

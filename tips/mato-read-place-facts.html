@@ -5,22 +5,22 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>공식 페이지에서 주소·운영시간·입장료 사실 정보만 뽑아내는 법 | Mato</title>
   <meta name="robots" content="index,follow,max-image-preview:large">
-  <meta name="description" content="공식 관광지·박물관·매장 상세 페이지를 열고 Mato `read_place_facts` 도구로 주소, 입장료, 운영시간, 출처 URL과 조회 시각을 사실 그대로 추출하는 방법을 정리해요.">
+  <meta name="description" content="공식 관광지나 박물관, 매장 상세 페이지를 열고 Mato `read_place_facts` 도구로 주소, 입장료, 운영시간, 출처 URL과 조회 시각을 있는 그대로 뽑아내는 방법을 정리해요.">
   <link rel="canonical" href="https://matomcp.com/tips/mato-read-place-facts.html">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Mato">
   <meta property="og:locale" content="ko_KR">
   <meta property="og:title" content="공식 페이지에서 주소·운영시간·입장료 사실 정보만 뽑아내는 법 | Mato">
-  <meta property="og:description" content="공식 관광지·박물관·매장 상세 페이지를 열고 Mato `read_place_facts` 도구로 주소, 입장료, 운영시간, 출처 URL과 조회 시각을 사실 그대로 추출하는 방법을 정리해요.">
+  <meta property="og:description" content="공식 관광지나 박물관, 매장 상세 페이지를 열고 Mato `read_place_facts` 도구로 주소, 입장료, 운영시간, 출처 URL과 조회 시각을 있는 그대로 뽑아내는 방법을 정리해요.">
   <meta property="og:url" content="https://matomcp.com/tips/mato-read-place-facts.html">
   <meta property="og:image" content="https://matomcp.com/assets/tips/mato-read-place-facts/ab-after.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="공식 페이지에서 주소·운영시간·입장료 사실 정보만 뽑아내는 법 | Mato">
-  <meta name="twitter:description" content="공식 관광지·박물관·매장 상세 페이지를 열고 Mato `read_place_facts` 도구로 주소, 입장료, 운영시간, 출처 URL과 조회 시각을 사실 그대로 추출하는 방법을 정리해요.">
+  <meta name="twitter:description" content="공식 관광지나 박물관, 매장 상세 페이지를 열고 Mato `read_place_facts` 도구로 주소, 입장료, 운영시간, 출처 URL과 조회 시각을 있는 그대로 뽑아내는 방법을 정리해요.">
   <meta name="twitter:image" content="https://matomcp.com/assets/tips/mato-read-place-facts/ab-after.jpg">
   <link rel="icon" type="image/png" sizes="48x48" href="https://matomcp.com/icons/mato-48.png">
   <link rel="apple-touch-icon" sizes="128x128" href="https://matomcp.com/icons/mato-128.png">
-  <link rel="stylesheet" href="../doc.css?v=20261202-03">
+  <link rel="stylesheet" href="../doc.css?v=20261202-04">
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -31,7 +31,7 @@
       "url": "https://matomcp.com/tips/mato-read-place-facts.html",
       "headline": "공식 페이지에서 주소·운영시간·입장료 사실 정보만 뽑아내는 법",
       "name": "공식 페이지에서 주소·운영시간·입장료 사실 정보만 뽑아내는 법 | Mato",
-      "description": "공식 관광지·박물관·매장 상세 페이지를 열고 Mato `read_place_facts` 도구로 주소, 입장료, 운영시간, 출처 URL과 조회 시각을 사실 그대로 추출하는 방법을 정리해요.",
+      "description": "공식 관광지나 박물관, 매장 상세 페이지를 열고 Mato `read_place_facts` 도구로 주소, 입장료, 운영시간, 출처 URL과 조회 시각을 있는 그대로 뽑아내는 방법을 정리해요.",
       "image": "https://matomcp.com/assets/tips/mato-read-place-facts/ab-after.jpg",
       "inLanguage": "ko",
       "datePublished": "2026-12-01",
@@ -128,28 +128,28 @@
         <span class="muted" style="font-size:13px;">작성자 마토 · 2026.12.02</span>
       </div>
       <h1 style="margin:0 0 8px; font-size:24px; line-height:1.35;">공식 페이지에서 주소·운영시간·입장료 사실 정보만 뽑아내는 법</h1>
-      <p class="muted" style="margin:0;">공식 관광지·박물관·매장 상세 페이지를 열고 Mato `read_place_facts` 도구로 주소, 입장료, 운영시간, 출처 URL과 조회 시각을 사실 그대로 추출하는 방법을 정리해요.</p>
+      <p class="muted" style="margin:0;">공식 관광지나 박물관, 매장 상세 페이지를 열고 Mato `read_place_facts` 도구로 주소, 입장료, 운영시간, 출처 URL과 조회 시각을 있는 그대로 뽑아내는 방법을 정리해요.</p>
     </div>
   
-<div class="tip-disclaimer">※ read_place_facts는 현재 열려 있는 공식 웹페이지 화면에서 식별한 텍스트를 그대로 가져와요. 주소가 여러 개 잡히는 경우(addressCandidates)에는 본문 안내와 대조해 맞는 주소를 골라야 해요.</div>
+<div class="tip-disclaimer">※ read_place_facts는 현재 열려 있는 공식 웹페이지 화면에서 읽히는 텍스트를 그대로 가져와요. 주소가 여러 개 잡히는 경우(addressCandidates)에는 본문 안내와 대조해 맞는 주소를 골라야 해요.</div>
 
         <div class="why-grid">
           
             <article class="why-card">
               <span class="why-label">왜 알아야 하나요?</span>
               <h2>블로그 후기를 따르면 휴무일과 입장료가 다를 수 있어요</h2>
-              <p>입장료나 운영시간은 해마다 바뀌므로, AI에게 그냥 물으면 옛날 블로그 글이나 학습 당시 가격을 섞어 답할 수 있어요. 공식 홈페이지 현재 화면을 직접 읽어야 해요.</p>
+              <p>입장료나 운영시간은 해마다 바뀌므로, AI에게 그냥 물으면 옛날 블로그 글이나 학습 당시 가격을 섞어 답할 수 있어요. 공식 홈페이지의 현재 화면을 직접 읽어야 해요.</p>
             </article>
           
             <article class="why-card">
               <span class="why-label">언제 쓰면 좋나요?</span>
-              <h2>여행지·전시·매장 안내 글을 쓸 때 자료 수집 단계마다</h2>
-              <p>공식 상세 페이지를 크롬 탭으로 열어 둔 채 read_place_facts를 실행하면 주소·입장료·운영시간과 출처 URL, 조회 시각이 한 번에 정리돼요.</p>
+              <h2>여행지나 전시, 매장 안내 글의 자료를 모을 때 써요</h2>
+              <p>공식 상세 페이지를 크롬 탭으로 열어 둔 채 read_place_facts를 실행하면 주소와 입장료, 운영시간, 출처 URL, 조회 시각이 한 번에 정리돼요.</p>
             </article>
           
             <article class="why-card">
-              <span class="why-label">주소 여러 개 뜰 때는?</span>
-              <h2>주소 후보(`addressCandidates`)에서 본관/매표소를 가려요</h2>
+              <span class="why-label">주소가 여러 개 뜰 때는?</span>
+              <h2>주소 후보(`addressCandidates`)에서 본관과 매표소를 가려내요</h2>
               <p>공원이나 대학, 복합건물처럼 부대시설 주소가 여럿 적힌 페이지는 후보 목록을 함께 보여 주므로 대표 주소 1개만 확인해 쓰면 돼요.</p>
             </article>
           
@@ -162,7 +162,7 @@
             
           <div class="ab-card before">
             <span class="ab-badge">A · 공식 탭 안 열고 AI 기억이나 예전 글로 작성</span>
-            <h4>작년에 오른 입장료나 휴관일 변경을 놓치고 틀린 글을 써요</h4>
+            <h4>작년에 오른 입장료나 바뀐 휴관일을 놓치고 틀린 글을 쓰게 돼요</h4>
             <figure class="ab-figure"><img src="../assets/tips/mato-read-place-facts/ab-before.jpg" alt="옛날 날짜가 찍힌 낡은 메모와 서로 다른 입장료 숫자 사이에서 X 표시가 뜬 모습" loading="lazy"></figure>
             <ul><li>AI가 학습 당시 옛날 가격(예: 무료 → 유료 전환 전 정보)을 자신 있게 답할 수 있어요.</li><li>어느 날짜 기준으로 어느 페이지에서 본 정보인지 근거 주소가 남지 않아요.</li><li>블로그 글마다 다른 영업시간을 보고 어느 쪽이 맞는지 사람이 또 검색해야 해요.</li></ul>
           </div>
@@ -170,7 +170,7 @@
             
           <div class="ab-card after">
             <span class="ab-badge">B · 공식 페이지에서 `read_place_facts`로 사실·출처 수집</span>
-            <h4>오늘 확인한 공식 주소·요금·출처 링크까지 한 세트 확보해요</h4>
+            <h4>오늘 확인한 공식 주소와 요금, 출처 링크까지 한 세트로 모아요</h4>
             <figure class="ab-figure"><img src="../assets/tips/mato-read-place-facts/ab-after.jpg" alt="공식 페이지에서 주소·시간·입장료와 출처URL·날짜 도장이 초록 체크표와 함께 추출된 모습" loading="lazy"></figure>
             <ul><li>지금 열려 있는 공식 상세 페이지의 텍스트만 읽어 오므로 추측이 섞이지 않아요.</li><li>출처 URL과 조회 시각이 함께 기록돼 안내 문구의 근거를 확인하고 검수하기 쉬워져요.</li><li>주소가 2개 이상이면 후보 목록을 따로 짚어줘서 엉뚱한 사무소 주소를 피할 수 있어요.</li></ul>
           </div>
@@ -200,7 +200,7 @@
   <script>
     window.MATO_TIP_PAGE = {"id":16,"slug":"mato-read-place-facts","basePath":"../"};
   </script>
-  <script src="../site-auth.js?v=20261202-03"></script>
-  <script src="../tips.js?v=20261202-03"></script>
+  <script src="../site-auth.js?v=20261202-04"></script>
+  <script src="../tips.js?v=20261202-04"></script>
 </body>
 </html>

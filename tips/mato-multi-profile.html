@@ -5,22 +5,22 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>여러 PC와 크롬 프로필을 Mato로 골라 쓰는 실전 프롬프트 | Mato</title>
   <meta name="robots" content="index,follow,max-image-preview:large">
-  <meta name="description" content="회사 PC·집 PC와 작업용·개인용 크롬 프로필 여러 개를 Mato 브리지에 연결했을 때 `list_browsers`와 `select_browser`로 원하는 창만 고르고, 계정별 연결 한도와 자리 반환 기준까지 정리해요.">
+  <meta name="description" content="회사 PC와 집 PC, 여러 크롬 프로필을 Mato 브리지에 함께 연결했을 때 `list_browsers`와 `select_browser`로 원하는 창만 고르는 방법과 계정별 연결 한도, 자리 반환 기준을 정리해요.">
   <link rel="canonical" href="https://matomcp.com/tips/mato-multi-profile.html">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Mato">
   <meta property="og:locale" content="ko_KR">
   <meta property="og:title" content="여러 PC와 크롬 프로필을 Mato로 골라 쓰는 실전 프롬프트 | Mato">
-  <meta property="og:description" content="회사 PC·집 PC와 작업용·개인용 크롬 프로필 여러 개를 Mato 브리지에 연결했을 때 `list_browsers`와 `select_browser`로 원하는 창만 고르고, 계정별 연결 한도와 자리 반환 기준까지 정리해요.">
+  <meta property="og:description" content="회사 PC와 집 PC, 여러 크롬 프로필을 Mato 브리지에 함께 연결했을 때 `list_browsers`와 `select_browser`로 원하는 창만 고르는 방법과 계정별 연결 한도, 자리 반환 기준을 정리해요.">
   <meta property="og:url" content="https://matomcp.com/tips/mato-multi-profile.html">
   <meta property="og:image" content="https://matomcp.com/assets/tips/mato-multi-profile/ab-after.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="여러 PC와 크롬 프로필을 Mato로 골라 쓰는 실전 프롬프트 | Mato">
-  <meta name="twitter:description" content="회사 PC·집 PC와 작업용·개인용 크롬 프로필 여러 개를 Mato 브리지에 연결했을 때 `list_browsers`와 `select_browser`로 원하는 창만 고르고, 계정별 연결 한도와 자리 반환 기준까지 정리해요.">
+  <meta name="twitter:description" content="회사 PC와 집 PC, 여러 크롬 프로필을 Mato 브리지에 함께 연결했을 때 `list_browsers`와 `select_browser`로 원하는 창만 고르는 방법과 계정별 연결 한도, 자리 반환 기준을 정리해요.">
   <meta name="twitter:image" content="https://matomcp.com/assets/tips/mato-multi-profile/ab-after.jpg">
   <link rel="icon" type="image/png" sizes="48x48" href="https://matomcp.com/icons/mato-48.png">
   <link rel="apple-touch-icon" sizes="128x128" href="https://matomcp.com/icons/mato-128.png">
-  <link rel="stylesheet" href="../doc.css?v=20261202-03">
+  <link rel="stylesheet" href="../doc.css?v=20261202-04">
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -31,7 +31,7 @@
       "url": "https://matomcp.com/tips/mato-multi-profile.html",
       "headline": "여러 PC와 크롬 프로필을 Mato로 골라 쓰는 실전 프롬프트",
       "name": "여러 PC와 크롬 프로필을 Mato로 골라 쓰는 실전 프롬프트 | Mato",
-      "description": "회사 PC·집 PC와 작업용·개인용 크롬 프로필 여러 개를 Mato 브리지에 연결했을 때 `list_browsers`와 `select_browser`로 원하는 창만 고르고, 계정별 연결 한도와 자리 반환 기준까지 정리해요.",
+      "description": "회사 PC와 집 PC, 여러 크롬 프로필을 Mato 브리지에 함께 연결했을 때 `list_browsers`와 `select_browser`로 원하는 창만 고르는 방법과 계정별 연결 한도, 자리 반환 기준을 정리해요.",
       "image": "https://matomcp.com/assets/tips/mato-multi-profile/ab-after.jpg",
       "inLanguage": "ko",
       "datePublished": "2026-12-01",
@@ -128,10 +128,10 @@
         <span class="muted" style="font-size:13px;">작성자 마토 · 2026.12.02</span>
       </div>
       <h1 style="margin:0 0 8px; font-size:24px; line-height:1.35;">여러 PC와 크롬 프로필을 Mato로 골라 쓰는 실전 프롬프트</h1>
-      <p class="muted" style="margin:0;">회사 PC·집 PC와 작업용·개인용 크롬 프로필 여러 개를 Mato 브리지에 연결했을 때 `list_browsers`와 `select_browser`로 원하는 창만 고르고, 계정별 연결 한도와 자리 반환 기준까지 정리해요.</p>
+      <p class="muted" style="margin:0;">회사 PC와 집 PC, 여러 크롬 프로필을 Mato 브리지에 함께 연결했을 때 `list_browsers`와 `select_browser`로 원하는 창만 고르는 방법과 계정별 연결 한도, 자리 반환 기준을 정리해요.</p>
     </div>
   
-<div class="tip-disclaimer">※ 동시에 연결할 수 있는 PC·브라우저 수와 일일 호출 한도는 Mato 로그인 계정의 회원 등급 및 공용/로컬 계정 DB 설정 기준에 따르며, 한국시간 오전 2시에 일일 호출 수가 초기화돼요.</div>
+<div class="tip-disclaimer">※ 동시에 연결할 수 있는 PC와 브라우저 수, 일일 호출 한도는 Mato 로그인 계정의 회원 등급 및 공용/로컬 계정 DB 설정 기준으로 계산되고, 한국시간 오전 2시에 일일 호출 수가 초기화돼요.</div>
 
         <div class="why-grid">
           
@@ -172,7 +172,7 @@
             <span class="ab-badge">B · `PC-용도` 규칙으로 이름 짓고 `select_browser` 고정</span>
             <h4>원하는 크롬 프로필에만 정확히 탭을 열어 일해요</h4>
             <figure class="ab-figure"><img src="../assets/tips/mato-multi-profile/ab-after.jpg" alt="세 개의 구분된 크롬 프로필 카드 중 지정된 작업용 프로필 한 곳에만 파란 연결선이 꽂힌 모습" loading="lazy"></figure>
-            <ul><li>회사컴-리서치, 집컴-테스트처럼 이름을 나눠 저장하면 한눈에 구분돼요.</li><li>작업 시작 프롬프트에 대상 브라우저 이름 1줄만 적으면 오조작이 없어요.</li><li>쓰지 않는 프로필 브리지는 닫아 두어 동시 연결 2개(무료)·5개(유료) 한도를 아껴요.</li></ul>
+            <ul><li>회사컴-리서치, 집컴-테스트처럼 이름을 나눠 저장하면 한눈에 구분돼요.</li><li>작업 시작 프롬프트에 대상 브라우저 이름 1줄만 적으면 실수로 다른 창을 건드릴 일이 없어요.</li><li>쓰지 않는 프로필의 연결은 꺼 두어 동시 연결 2개(무료)와 5개(유료) 한도를 아껴요.</li></ul>
           </div>
         
           </div>
@@ -200,7 +200,7 @@
   <script>
     window.MATO_TIP_PAGE = {"id":15,"slug":"mato-multi-profile","basePath":"../"};
   </script>
-  <script src="../site-auth.js?v=20261202-03"></script>
-  <script src="../tips.js?v=20261202-03"></script>
+  <script src="../site-auth.js?v=20261202-04"></script>
+  <script src="../tips.js?v=20261202-04"></script>
 </body>
 </html>
