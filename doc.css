@@ -1254,13 +1254,13 @@ details.beginner-prep summary {
   margin: 0;
   background: #1b2538;
   color: #f8fafc;
-  padding: 14px;
+  padding: 16px 15px;
   border-radius: 9px;
-  font-size: 13px;
-  line-height: 1.55;
+  font-size: 13.5px;
+  line-height: 1.75;
   white-space: pre-wrap;
   word-break: break-word;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", -apple-system, BlinkMacSystemFont, sans-serif;
 }
 .step-check {
   margin: 10px 0 0;
@@ -1900,6 +1900,8 @@ details.full-prompt-wrap summary {
   .flow-arrow { transform: rotate(90deg); }
   .tip-table-wrap th:first-child,
   .tip-table-wrap td:first-child { min-width: auto; white-space: normal; }
+  .prompt-card { padding: 13px 12px; }
+  .prompt-pre { padding: 14px 12px; font-size: 13px; line-height: 1.72; }
   .roadmap-erd-grid { grid-template-columns: 1fr; }
 }
 
