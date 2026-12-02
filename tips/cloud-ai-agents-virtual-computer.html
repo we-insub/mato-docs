@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>클라우드 AI 비서(피클 · Muse · GPT Dots · Gemini Tasks)는 왜 미국 서버로 움직이고 토큰을 쓸까요? | Mato</title>
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <meta name="description" content="피클·Muse·GPT Dots·Gemini Tasks가 내 PC 대신 미국 데이터센터의 가상컴퓨터(VM·GPU)와 미국 IP로 일하는 원리를 설명하고, 한국 사이트 로그인 제약과 내 메인 AI 토큰 아끼는 분업 요령을 정리했어요.">
+  <link rel="canonical" href="https://matomcp.com/tips/cloud-ai-agents-virtual-computer.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Mato">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:title" content="클라우드 AI 비서(피클 · Muse · GPT Dots · Gemini Tasks)는 왜 미국 서버로 움직이고 토큰을 쓸까요? | Mato">
+  <meta property="og:description" content="피클·Muse·GPT Dots·Gemini Tasks가 내 PC 대신 미국 데이터센터의 가상컴퓨터(VM·GPU)와 미국 IP로 일하는 원리를 설명하고, 한국 사이트 로그인 제약과 내 메인 AI 토큰 아끼는 분업 요령을 정리했어요.">
+  <meta property="og:url" content="https://matomcp.com/tips/cloud-ai-agents-virtual-computer.html">
+  <meta property="og:image" content="https://matomcp.com/assets/tips/pickle-ai-daily-automation/ab-after.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="클라우드 AI 비서(피클 · Muse · GPT Dots · Gemini Tasks)는 왜 미국 서버로 움직이고 토큰을 쓸까요? | Mato">
+  <meta name="twitter:description" content="피클·Muse·GPT Dots·Gemini Tasks가 내 PC 대신 미국 데이터센터의 가상컴퓨터(VM·GPU)와 미국 IP로 일하는 원리를 설명하고, 한국 사이트 로그인 제약과 내 메인 AI 토큰 아끼는 분업 요령을 정리했어요.">
+  <meta name="twitter:image" content="https://matomcp.com/assets/tips/pickle-ai-daily-automation/ab-after.jpg">
+  <link rel="icon" type="image/png" sizes="48x48" href="https://matomcp.com/icons/mato-48.png">
+  <link rel="apple-touch-icon" sizes="128x128" href="https://matomcp.com/icons/mato-128.png">
+  <link rel="stylesheet" href="../doc.css?v=20261202-02">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "@id": "https://matomcp.com/tips/cloud-ai-agents-virtual-computer.html",
+      "url": "https://matomcp.com/tips/cloud-ai-agents-virtual-computer.html",
+      "headline": "클라우드 AI 비서(피클 · Muse · GPT Dots · Gemini Tasks)는 왜 미국 서버로 움직이고 토큰을 쓸까요?",
+      "name": "클라우드 AI 비서(피클 · Muse · GPT Dots · Gemini Tasks)는 왜 미국 서버로 움직이고 토큰을 쓸까요? | Mato",
+      "description": "피클·Muse·GPT Dots·Gemini Tasks가 내 PC 대신 미국 데이터센터의 가상컴퓨터(VM·GPU)와 미국 IP로 일하는 원리를 설명하고, 한국 사이트 로그인 제약과 내 메인 AI 토큰 아끼는 분업 요령을 정리했어요.",
+      "image": "https://matomcp.com/assets/tips/pickle-ai-daily-automation/ab-after.jpg",
+      "inLanguage": "ko",
+      "datePublished": "2026-12-02",
+      "dateModified": "2026-12-02",
+      "author": {
+        "@type": "Person",
+        "name": "마토"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "Mato",
+        "url": "https://matomcp.com/",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://matomcp.com/icons/mato-128.png"
+        }
+      },
+      "isPartOf": {
+        "@id": "https://matomcp.com/tips.html"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Mato",
+          "item": "https://matomcp.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "꿀팁",
+          "item": "https://matomcp.com/tips.html"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "클라우드 AI 비서(피클 · Muse · GPT Dots · Gemini Tasks)는 왜 미국 서버로 움직이고 토큰을 쓸까요?",
+          "item": "https://matomcp.com/tips/cloud-ai-agents-virtual-computer.html"
+        }
+      ]
+    }
+  ]
+}
+  </script>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-ZHS7GLTKHC"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-ZHS7GLTKHC');
+  </script>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4197979396402215" crossorigin="anonymous"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand-link" href="../index.html">
+        <img src="../icons/mato-48.png" width="34" height="34" alt="둥근 안경을 쓴 마토">
+        <span>Mato</span>
+      </a>
+      <nav class="nav" aria-label="주 메뉴">
+        <a href="../index.html">홈</a>
+        <a href="../download.html">다운로드</a>
+        <a href="../guide.html">사용설명서</a>
+        <a href="../security.html">보안</a>
+        <a href="../tips.html" aria-current="page">꿀팁</a>
+        <a href="https://www.youtube.com/@Mato_coder" target="_blank" rel="noopener noreferrer">유튜브 ↗</a>
+        <span class="auth-slot" id="authSlot"></span>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div id="viewerBanner" class="callout" style="margin-bottom:16px;"></div>
+
+    <section class="section-card" id="tipDetailSection">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
+        <a class="btn btn-outline" href="../tips.html" id="backToListBtn" style="padding:7px 14px; font-size:13.5px;">← 목록으로 돌아가기</a>
+        <div id="detailAdminActions" style="display:flex; gap:8px;" hidden>
+          <button type="button" class="btn btn-outline" id="editTipBtn" style="padding:7px 14px; font-size:13.5px;">수정</button>
+          <button type="button" class="btn btn-outline" id="deleteTipBtn" style="padding:7px 14px; font-size:13.5px; color:var(--warn); border-color:var(--warn-line);">삭제</button>
+        </div>
+      </div>
+      <div id="tipDetailContent">
+
+    <div class="tip-detail-head">
+      <div class="tip-badges" style="margin-bottom:8px;">
+        <span class="pill">ai-basics</span>
+        <span class="muted" style="font-size:13px;">작성자 마토 · 2026.12.02</span>
+      </div>
+      <h1 style="margin:0 0 8px; font-size:24px; line-height:1.35;">클라우드 AI 비서(피클 · Muse · GPT Dots · Gemini Tasks)는 왜 미국 서버로 움직이고 토큰을 쓸까요?</h1>
+      <p class="muted" style="margin:0;">피클·Muse·GPT Dots·Gemini Tasks가 내 PC 대신 미국 데이터센터의 가상컴퓨터(VM·GPU)와 미국 IP로 일하는 원리를 설명하고, 한국 사이트 로그인 제약과 내 메인 AI 토큰 아끼는 분업 요령을 정리했어요.</p>
+    </div>
+  
+<div class="tip-disclaimer">※ 서비스별 가상컴퓨터 구조, 요금, 한국 지원 범위는 작성일(2026-12-02) 기준이며, 실제 사용 전 각 공식 안내 페이지에서 최신 할당량과 약관을 다시 확인해야 해요.</div>
+
+        <div class="why-grid">
+          
+            <article class="why-card">
+              <span class="why-label">왜 알아야 하나요?</span>
+              <h2>AI가 내 폰 밖의 미국 컴퓨터를 빌려 움직여요</h2>
+              <p>피클·Muse·GPT Dots·Gemini Tasks는 내 휴대폰을 직접 켜서 일할 때보다, 미국 클라우드 서버에 따로 만든 가상컴퓨터와 브라우저에서 24시간 작업을 이어가요.</p>
+            </article>
+          
+            <article class="why-card">
+              <span class="why-label">왜 로그인이 막힐까요?</span>
+              <h2>접속 주소(IP)가 한국 대신 미국 서버에 있기 때문이에요</h2>
+              <p>국내 은행·카드·공공 사이트는 해외 IP 접속을 차단하거나 본인확인을 띄워요. 반대로 한국 IP를 막는 해외 AI·웹서비스는 미국 서버 IP 덕분에 바로 열려요.</p>
+            </article>
+          
+            <article class="why-card">
+              <span class="why-label">언제 쓰면 좋나요?</span>
+              <h2>간단한 아침 브리핑과 반복 조회는 비서 할당량에 넘겨요</h2>
+              <p>회사 GPU와 서버 자원이 돌아갈 때마다 비서 할당량이 차감돼요. 단순 날씨·공지·가격 조사를 클라우드 비서에 맡기면 내 메인 코딩 AI 토큰을 아낄 수 있어요.</p>
+            </article>
+          
+        </div>
+      
+
+        <section class="tip-detail-section">
+          <h2 class="sec-title">A vs B — 메인 작업 AI에 다 몰아주기 vs 클라우드 비서와 일 나누기</h2>
+          <div class="ab-grid">
+            
+          <div class="ab-card before">
+            <span class="ab-badge">A · 단순 조회까지 메인 AI 1곳에 다 맡김</span>
+            <h4>코드·글쓰기에 써야 할 비싼 작업 토큰이 반복 조회에 금방 닳아요</h4>
+            <figure class="ab-figure"><img src="../assets/tips/cloud-ai-agents-virtual-computer/ab-before.jpg" alt="메인 작업 AI가 날씨 브리핑과 사이트 확인, 코드 수정을 한꺼번에 처리하다 작업 토큰이 빨간 경고선까지 닳은 모습" loading="lazy"></figure>
+            <ul><li>날씨나 공지 확인처럼 가벼운 일을 계속 시켜 작업 창 문맥과 토큰을 소모해요.</li><li>내 PC 창을 계속 켜 두어야 해서 다른 작업 중에 화면이 번잡해져요.</li><li>한국 IP에서 막힌 해외 페이지를 열려다 오류 메시지만 반복해요.</li></ul>
+          </div>
+        
+            
+          <div class="ab-card after">
+            <span class="ab-badge">B · 조회·배치는 클라우드 비서, 핵심 제작은 메인 AI로 분리</span>
+            <h4>비서 서버 할당량으로 사전 조사를 끝내고 메인 AI는 제작에만 집중해요</h4>
+            <figure class="ab-figure"><img src="../assets/tips/pickle-ai-daily-automation/ab-after.jpg" alt="왼쪽 클라우드 AI 비서가 미국 서버 할당량으로 브리핑과 조회를 처리하고 오른쪽 메인 작업 AI는 코드와 핵심 기획에 집중해 토큰을 아끼는 모습" loading="lazy"></figure>
+            <ul><li>아침 브리핑·정보 조회·간단한 배치는 클라우드 비서의 별도 할당량으로 처리해요.</li><li>내 메인 AI(Codex·Claude Code·Antigravity)에는 정리된 결과만 건네 토큰을 아껴요.</li><li>한국 IP 전용 일은 내 크롬(Mato MCP)에, 해외 웹 조회는 미국 클라우드 비서에 나눠 맡겨요.</li></ul>
+          </div>
+        
+          </div>
+        </section>
+      
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <img src="../icons/mato-48.png" width="26" height="26" alt="Mato">
+        <span>Mato · 내 브라우저를 위한 로컬 MCP 도구</span>
+      </div>
+      <div class="footer-links">
+        <a href="../legal.html#terms">이용약관</a>
+        <a href="../legal.html#privacy">개인정보처리방침</a>
+        <a href="mailto:help@matomcp.com">help@matomcp.com</a>
+        <a href="https://www.youtube.com/@Mato_coder" target="_blank" rel="noopener noreferrer">유튜브 @Mato_coder ↗</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    window.MATO_TIP_PAGE = {"id":21,"slug":"cloud-ai-agents-virtual-computer","basePath":"../"};
+  </script>
+  <script src="../site-auth.js?v=20261202-02"></script>
+  <script src="../tips.js?v=20261202-02"></script>
+</body>
+</html>
