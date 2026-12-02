@@ -1095,7 +1095,7 @@
         .join("");
   }
 
-  function renderSeriesBox(series, currentId, category) {
+  function renderSeriesBox(series, currentId, category, recommendedIds) {
     if (!Array.isArray(series) || series.length < 2) return "";
     const idx = series.findIndex((s) => s.id === currentId);
     const prev = idx > 0 ? series[idx - 1] : null;
@@ -1107,14 +1107,15 @@
         const tm = getTierMeta(item.access_tier, true);
         const num = String(item.series_order > 0 ? item.series_order : i + 1).padStart(2, "0");
         const isCurrent = item.id === currentId;
+        const isRecommended = !isCurrent && recommendedIds instanceof Set && recommendedIds.has(Number(item.id));
         return `
-          <li class="series-item${isCurrent ? " current" : ""}">
+          <li class="series-item${isCurrent ? " current" : isRecommended ? " recommended" : ""}">
             <span class="series-num">${num}</span>
             <span class="series-tier ${tm.cls}">${tm.label}</span>
             ${
               isCurrent
                 ? `<span class="series-title-current">${escapeHtml(item.title)}</span><span class="series-now">현재 글</span>`
-                : `<a class="series-link-btn" href="${escapeHtml(getTipHref(item))}">${escapeHtml(item.title)}</a>`
+                : `<a class="series-link-btn" href="${escapeHtml(getTipHref(item))}">${escapeHtml(item.title)}</a>${isRecommended ? `<span class="series-rec-badge">함께 보기</span>` : ""}`
             }
           </li>
         `;
@@ -1233,10 +1234,19 @@
         ? `<div class="tip-detail-body tip-teaser-body">${renderMarkdown(tip.public_teaser)}</div>`
         : "";
     const contentObj = parseTipV1(tip.content);
+    const recommendedIds = new Set();
+    if (Array.isArray(contentObj?.nextActions?.items)) {
+      const directory = getKnownTipsDirectory(series);
+      for (const naItem of contentObj.nextActions.items) {
+        for (const matched of resolveRelatedTips(naItem, directory, tip.id)) {
+          recommendedIds.add(Number(matched.id));
+        }
+      }
+    }
     const contentHtml = contentObj
       ? renderTipV1Body(contentObj, tip.id, series)
       : `<div class="tip-detail-body">${renderMarkdown(tip.content)}</div>`;
-    const seriesHtml = renderSeriesBox(series, tip.id, cat);
+    const seriesHtml = renderSeriesBox(series, tip.id, cat, recommendedIds);
 
     if (locked) {
       const priceHint =
