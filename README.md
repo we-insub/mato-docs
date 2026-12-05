@@ -34,6 +34,33 @@
 | 우리동네학습포털 | **<https://dongnelearn.com>** | 우리 동네 주민센터·평생학습관·도서관 강좌 찾기 |
 | 부산채용공고도우미 | **<https://busanjob.app>** | 부산시·공공기관 채용 공고를 구·군 근무지로 찾기 |
 | 시니어잡도우미 | **<https://seniorjob.app>** | 시니어 구인 공고를 출퇴근 가능한 지역으로 찾기 |
+| 모하모아 | **<https://mohamoa.com>** | 광주·전남 모델하우스와 분양 정보 모아 보기 |
+| Mato | **<https://matomcp.com>** | 내 Chrome과 앱 창을 AI 앱에 연결하는 로컬 MCP 확장 |
+| 재팬라이브나우 | **<https://japanlivenow.com>** | 일본 여행 공개 카메라 488개를 지도에서 고르는 라이브캠 |
+| 코리아라이브나우 | **<https://korealivenow.com>** | 한국 여행 CCTV 라이브캠을 지역별 지도에서 보기 |
+| 타이라이브나우 | **<https://thailivenow.com>** | 태국 77개 지역 공개 카메라와 여행 정보를 지도에서 |
+| 라이브나우 JP | **<https://livenowjp.com>** | 일본 라이브캠·날씨·교통을 한 화면에 |
+| 라이브나우 KR | **<https://livenowkr.com>** | 한국 라이브캠·지역 여행 정보를 한 화면에 |
+| 라이브나우 TH | **<https://livenowth.com>** | 태국 라이브캠·여행 정보를 한 화면에 |
+| 바프노트 | **<https://barfnote.com>** | 강아지 생식 BARF·건물(DM) 영양 배합 가이드 50편 |
+| 독밥상 | **<https://dogbapsang.com>** | 강아지 화식·노령견 자연식 레시피 매거진 |
+| 멍쿡 | **<https://mungcook.com>** | 15분 강아지 화식·수제간식·사료 토퍼 |
+| 패스트요리 | **<https://fastyori.com>** | 불 없이 20분 초간단 레시피 검색 포털 |
+| 마토테이블 | **<https://matotable.com>** | 홈파티·와인 안주 레시피 매거진 |
+| 투레시피 | **<https://tworecipe.com>** | 신혼밥상·집들이 요리 포털 |
+| 트립쿠폰맵 | **<https://mt-trip01.app>** | 마이리얼트립 12월 할인쿠폰·특가 비교 |
+| 위크엔드트립 | **<https://mt-trip02.app>** | 마이리얼트립 투어·숙소·지금특가 쿠폰 정리 |
+| 스테이레일딜 | **<https://mt-trip03.app>** | 트립닷컴 12월 할인쿠폰·호텔 특가 비교 |
+| 루트쿠폰노트 | **<https://mt-trip04.app>** | 트립닷컴 항공+호텔·철도·특가 정리 |
+| 스테이프라이스랩 | **<https://mt-trip05.app>** | 클룩 12월 할인코드 11종·카드 혜택 비교 |
+| 트래블시트맵 | **<https://mt-trip06.app>** | 클룩 일본·유니버설·렌터카 할인코드 |
+| 투어나우픽 | **<https://mt-trip07.app>** | 아고다 해외호텔 할인코드·전용 링크 정리 |
+| 페이트립계산기 | **<https://mt-trip08.app>** | 숙소 할인과 카드·간편결제 중복 할인 계산 |
+| 나이트트립브리핑 | **<https://mt-trip09.app>** | 아고다 일본·동남아 호텔 할인쿠폰 정리 |
+| 티켓패스클럽 | **<https://mt-trip10.app>** | 클룩 카드·입장권·교통패스 할인쿠폰 |
+| Mato 문서 | **<https://we-insub.github.io/mato-docs/>** | Mato 다운로드·가이드·보안 문서 |
+| Mato 릴리스 | **<https://we-insub.github.io/vibecoder-mato-releases/>** | Mato Helper 블로그 자동화 도구 릴리스 |
+| 바이브코더 Mato | **<https://we-insub.github.io/>** | 1인 개발자 바이브코더 Mato의 작업 페이지 |
 
 ### 일자리몽땅 — <https://plus50.app>
 
